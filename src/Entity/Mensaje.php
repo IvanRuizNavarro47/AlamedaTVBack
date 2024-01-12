@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: MensajeRepository::class)]
+#[ORM\Table(name: "mensaje", schema: "alamedatv")]
 class Mensaje
 {
     #[ORM\Id]
@@ -20,7 +21,7 @@ class Mensaje
     #[ORM\ManyToOne(inversedBy: 'mensajesRecibidos')]
     private ?Usuario $id_receptor = null;
 
-    #[ORM\Column(length: 1000)]
+    #[ORM\Column(length: 500)]
     private ?string $mensaje = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]

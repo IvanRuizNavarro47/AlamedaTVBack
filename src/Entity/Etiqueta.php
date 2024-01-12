@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EtiquetaRepository::class)]
+#[ORM\Table(name: "etiqueta", schema: "alamedatv")]
 class Etiqueta
 {
     #[ORM\Id]

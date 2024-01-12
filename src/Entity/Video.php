@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: VideoRepository::class)]
+#[ORM\Table(name: "video", schema: "alamedatv")]
 class Video
 {
     #[ORM\Id]
@@ -25,7 +26,7 @@ class Video
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTimeInterface $fecha_publicacion = null;
 
-    #[ORM\Column(length: 2500)]
+    #[ORM\Column(length: 1000)]
     private ?string $descripcion = null;
 
     #[ORM\ManyToOne(inversedBy: 'videos')]
