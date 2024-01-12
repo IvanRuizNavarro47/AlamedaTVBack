@@ -1,0 +1,149 @@
+drop table if exists valoracion;
+drop table if exists comentario;
+drop table if exists etiqueta_video;
+drop table if exists etiqueta;
+drop table if exists visualizacion;
+drop table if exists video;
+drop table if exists suscripcion;
+drop table if exists canal;
+drop table if exists mensaje;
+drop table if exists notificacion;
+drop table if exists token_acceso;
+drop table if exists usuario;
+
+
+create table usuario
+(   
+     id serial not null,
+     username varchar(25) not null,
+     "password" varchar(500) not null,
+     rol int2 not null,
+     email varchar(50) not null,
+     primary key (id)
+);
+
+create table token_acceso
+(
+    id serial not null,
+    token varchar(800),
+    fecha_expiracion timestamp(6) default now(),
+    id_usuario int4 not null,
+    primary key (id),
+    constraint token_usuario_fk foreign key (id_usuario) references usuario (id)
+);
+
+create table notificacion
+(
+    id serial not null,
+    contenido varchar(255),
+    tipo int2,
+    visto bool,
+    fecha timestamp(6) default now(),
+    id_usuario int4 not null,
+    primary key (id),
+    constraint notificacion_usuario_fk foreign key (id_usuario) references usuario (id)
+);
+
+create table mensaje
+(
+    id serial not null,
+    mensaje varchar(255),
+    fecha_hora timestamp(6) default now(),
+    id_emisor int4 not null,
+    id_receptor int4 not null,
+    primary key (id),
+    constraint mensaje_emisor_fk foreign key (id_emisor) references usuario (id),
+    constraint mensaje_receptor_fk foreign key (id_receptor) references usuario (id)
+);
+
+create table canal
+(
+    id serial not null,
+    nombre varchar(30),
+    apellidos varchar(30),
+    descripcion varchar(255),
+    fecha_nacimiento timestamp(6) default now(),
+    fecha_creacion timestamp(6) default now(),
+    foto varchar,
+    id_usuario int4 not null,
+    primary key (id),
+    constraint canal_usuario_fk foreign key (id_usuario) references usuario (id)
+);
+
+create table suscripcion
+(
+    id serial not null,
+    id_canal int4 not null,
+    id_usuario int4 not null,
+    primary key (id),
+    constraint suscripcion_canal_fk foreign key (id_canal) references canal (id),
+    constraint suscripcion_usuario_fk foreign key (id_usuario) references usuario (id)
+);
+
+create table video
+(
+    id serial not null,
+    titulo varchar(100),
+    url varchar(255),
+    fecha_publicacion timestamp(6) default now(),
+    descripcion varchar(255),
+    id_canal int4 not null,
+    primary key (id),
+    constraint video_canal_fk foreign key (id_canal) references canal (id)    
+);
+
+create table visualizacion
+(
+    id serial not null,
+    id_video int4 not null,
+    id_usuario int4 not null,
+    primary key (id),
+    constraint visualizacion_video_fk foreign key (id_video) references video (id),
+    constraint visualizacion_usuario_fk foreign key (id_usuario) references usuario (id) 
+);
+
+create table etiqueta
+(
+    id serial not null,
+    nombre varchar(50)
+);
+
+create table etiqueta_video
+(
+    id serial not null,
+    id_etiqueta int4 not null,
+    id_video int4 not null,
+    primary key (id),
+    constraint etiqueta_etiqueta_fk foreign key (id_etiqueta) references etiqueta (id),
+    constraint etiqueta_video_fk foreign key (id_video) references video (id)
+);
+
+create table comentario
+(
+    id serial not null,
+    contenido varchar(255),
+    esrespuesta bool,
+    fecha_publicacion timestamp(6) default now(),
+    id_comentario int4,
+    id_video int4 not null,
+    id_usuario int4,
+    primary key (id),
+    constraint comentario_comentario_fk foreign key (id_comentario) references comentario (id),
+    constraint comentario_video_fk foreign key (id_video) references video (id),
+    constraint comentario_usuario_fk foreign key (id_usuario) references usuario (id)
+);
+
+create table valoracion
+(
+    id serial not null,
+    "like" bool,
+    dislike bool,
+    tipo int2,
+    id_video int4,
+    id_usuario int4,
+    id_comentario int4,
+    primary key (id),
+    constraint valoracion_comentario_fk foreign key (id_comentario) references comentario (id),
+    constraint valoracion_video_fk foreign key (id_video) references video (id),
+    constraint valoracion_usuario_fk foreign key (id_usuario) references usuario (id)
+);
