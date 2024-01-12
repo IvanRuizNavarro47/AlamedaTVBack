@@ -10,6 +10,8 @@ drop table if exists mensaje;
 drop table if exists notificacion;
 drop table if exists token_acceso;
 drop table if exists usuario;
+drop table if exists tipo_notificacion;
+drop table if exists rol;
 
 create table rol
 (
