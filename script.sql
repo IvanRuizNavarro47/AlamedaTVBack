@@ -11,18 +11,32 @@ drop table if exists notificacion;
 drop table if exists token_acceso;
 drop table if exists usuario;
 
+create table rol
+(
+    id serial not null,
+    nombre varchar(100),
+    primary key (id)
+);
+
+create table tipo_notificacion
+(
+    id serial not null,
+    nombre varchar(100),
+    primary key (id)
+);
 
 create table usuario
 (
     id serial not null,
     username varchar(50) not null,
     password varchar(50) not null,
-    rol varchar(50) not null,
+    id_rol int4 not null,
     nombre varchar(50),
     apellidos varchar(100),
     fecha_nacimiento timestamp(6),
     email varchar(50) not null,
-    primary key (id)
+    primary key (id),
+    constraint rol_usuario_fk foreign key (id_rol) references rol (id)
 );
 
 create table token_acceso
@@ -39,12 +53,13 @@ create table notificacion
 (
     id serial not null,
     descripcion varchar(255),
-    tipo varchar(50),
+    id_tipo int4 not null,
     visto bool,
     fecha timestamp(6) default now(),
     id_usuario int4 not null,
     primary key (id),
-    constraint notificacion_usuario_fk foreign key (id_usuario) references usuario (id)
+    constraint notificacion_usuario_fk foreign key (id_usuario) references usuario (id),
+    constraint notificacion_tipo_fk foreign key (id_tipo) references tipo_notificacion (id)
 );
 
 create table mensaje
@@ -92,14 +107,26 @@ create table video
     constraint video_canal_fk foreign key (id_canal) references canal (id)
 );
 
-create table visualizacion
+create table me_gusta
 (
     id serial not null,
+    me_gusta boolean,
     id_video int4 not null,
     id_usuario int4 not null,
     primary key (id),
     constraint visualizacion_video_fk foreign key (id_video) references video (id),
     constraint visualizacion_usuario_fk foreign key (id_usuario) references usuario (id)
+);
+
+create table no_me_gusta
+(
+    id serial not null,
+    no_me_gusta boolean,
+    id_video int4 not null,
+    id_usuario int4 not null,
+    primary key (id),
+    constraint visualizacion_video_no_fk foreign key (id_video) references video (id),
+    constraint visualizacion_usuario_no_fk foreign key (id_usuario) references usuario (id)
 );
 
 create table etiqueta
@@ -123,13 +150,10 @@ create table comentario
 (
     id serial not null,
     contenido varchar(500),
-    respuesta bool,
     fecha_publicacion timestamp(6) default now(),
-    id_comentario int4,
     id_video int4 not null,
     id_usuario int4,
     primary key (id),
-    constraint comentario_comentario_fk foreign key (id_comentario) references comentario (id),
     constraint comentario_video_fk foreign key (id_video) references video (id),
     constraint comentario_usuario_fk foreign key (id_usuario) references usuario (id)
 );
