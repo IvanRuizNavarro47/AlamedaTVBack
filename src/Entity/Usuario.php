@@ -1,0 +1,424 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\UsuarioRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: UsuarioRepository::class)]
+class Usuario
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $username = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $password = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $rol = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $nombre = null;
+
+    #[ORM\Column(length: 100)]
+    private ?string $apellidos = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    private ?\DateTimeInterface $fecha_nacimiento = null;
+
+    #[ORM\Column(length: 100)]
+    private ?string $email = null;
+
+    #[ORM\OneToOne(mappedBy: 'id_usuario', cascade: ['persist', 'remove'])]
+    private ?Canal $canal = null;
+
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Comentario::class)]
+    private Collection $comentarios;
+
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Valoracion::class)]
+    private Collection $valoraciones;
+
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Notificacion::class)]
+    private Collection $notificaciones;
+
+    #[ORM\OneToMany(mappedBy: 'id_suscriptor', targetEntity: Suscripcion::class)]
+    private Collection $suscripciones;
+
+    #[ORM\OneToMany(mappedBy: 'id_emisor', targetEntity: Mensaje::class)]
+    private Collection $mensajesEnviados;
+
+    #[ORM\OneToMany(mappedBy: 'id_receptor', targetEntity: Mensaje::class)]
+    private Collection $mensajesRecibidos;
+
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Visualizacion::class)]
+    private Collection $videosVistos;
+
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: TokenAcceso::class)]
+    private Collection $tokenAccesos;
+
+    public function __construct()
+    {
+        $this->comentarios = new ArrayCollection();
+        $this->valoraciones = new ArrayCollection();
+        $this->notificaciones = new ArrayCollection();
+        $this->suscripciones = new ArrayCollection();
+        $this->mensajesEnviados = new ArrayCollection();
+        $this->mensajesRecibidos = new ArrayCollection();
+        $this->videosVistos = new ArrayCollection();
+        $this->tokenAccesos = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUsername(): ?string
+    {
+        return $this->username;
+    }
+
+    public function setUsername(string $username): static
+    {
+        $this->username = $username;
+
+        return $this;
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+
+        return $this;
+    }
+
+    public function getRol(): ?string
+    {
+        return $this->rol;
+    }
+
+    public function setRol(string $rol): static
+    {
+        $this->rol = $rol;
+
+        return $this;
+    }
+
+    public function getNombre(): ?string
+    {
+        return $this->nombre;
+    }
+
+    public function setNombre(string $nombre): static
+    {
+        $this->nombre = $nombre;
+
+        return $this;
+    }
+
+    public function getApellidos(): ?string
+    {
+        return $this->apellidos;
+    }
+
+    public function setApellidos(string $apellidos): static
+    {
+        $this->apellidos = $apellidos;
+
+        return $this;
+    }
+
+    public function getFechaNacimiento(): ?\DateTimeInterface
+    {
+        return $this->fecha_nacimiento;
+    }
+
+    public function setFechaNacimiento(\DateTimeInterface $fecha_nacimiento): static
+    {
+        $this->fecha_nacimiento = $fecha_nacimiento;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(string $email): static
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
+    public function getCanal(): ?Canal
+    {
+        return $this->canal;
+    }
+
+    public function setCanal(Canal $canal): static
+    {
+        // set the owning side of the relation if necessary
+        if ($canal->getIdUsuario() !== $this) {
+            $canal->setIdUsuario($this);
+        }
+
+        $this->canal = $canal;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Comentario>
+     */
+    public function getComentarios(): Collection
+    {
+        return $this->comentarios;
+    }
+
+    public function addComentario(Comentario $comentario): static
+    {
+        if (!$this->comentarios->contains($comentario)) {
+            $this->comentarios->add($comentario);
+            $comentario->setIdUsuario($this);
+        }
+
+        return $this;
+    }
+
+    public function removeComentario(Comentario $comentario): static
+    {
+        if ($this->comentarios->removeElement($comentario)) {
+            // set the owning side to null (unless already changed)
+            if ($comentario->getIdUsuario() === $this) {
+                $comentario->setIdUsuario(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Valoracion>
+     */
+    public function getValoraciones(): Collection
+    {
+        return $this->valoraciones;
+    }
+
+    public function addValoracione(Valoracion $valoracione): static
+    {
+        if (!$this->valoraciones->contains($valoracione)) {
+            $this->valoraciones->add($valoracione);
+            $valoracione->setIdUsuario($this);
+        }
+
+        return $this;
+    }
+
+    public function removeValoracione(Valoracion $valoracione): static
+    {
+        if ($this->valoraciones->removeElement($valoracione)) {
+            // set the owning side to null (unless already changed)
+            if ($valoracione->getIdUsuario() === $this) {
+                $valoracione->setIdUsuario(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Notificacion>
+     */
+    public function getNotificaciones(): Collection
+    {
+        return $this->notificaciones;
+    }
+
+    public function addNotificacione(Notificacion $notificacione): static
+    {
+        if (!$this->notificaciones->contains($notificacione)) {
+            $this->notificaciones->add($notificacione);
+            $notificacione->setIdUsuario($this);
+        }
+
+        return $this;
+    }
+
+    public function removeNotificacione(Notificacion $notificacione): static
+    {
+        if ($this->notificaciones->removeElement($notificacione)) {
+            // set the owning side to null (unless already changed)
+            if ($notificacione->getIdUsuario() === $this) {
+                $notificacione->setIdUsuario(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Suscripcion>
+     */
+    public function getSuscripciones(): Collection
+    {
+        return $this->suscripciones;
+    }
+
+    public function addSuscripcione(Suscripcion $suscripcione): static
+    {
+        if (!$this->suscripciones->contains($suscripcione)) {
+            $this->suscripciones->add($suscripcione);
+            $suscripcione->setIdSuscriptor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSuscripcione(Suscripcion $suscripcione): static
+    {
+        if ($this->suscripciones->removeElement($suscripcione)) {
+            // set the owning side to null (unless already changed)
+            if ($suscripcione->getIdSuscriptor() === $this) {
+                $suscripcione->setIdSuscriptor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Mensaje>
+     */
+    public function getMensajesEnviados(): Collection
+    {
+        return $this->mensajesEnviados;
+    }
+
+    public function addMensajesEnviado(Mensaje $mensajesEnviado): static
+    {
+        if (!$this->mensajesEnviados->contains($mensajesEnviado)) {
+            $this->mensajesEnviados->add($mensajesEnviado);
+            $mensajesEnviado->setIdEmisor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMensajesEnviado(Mensaje $mensajesEnviado): static
+    {
+        if ($this->mensajesEnviados->removeElement($mensajesEnviado)) {
+            // set the owning side to null (unless already changed)
+            if ($mensajesEnviado->getIdEmisor() === $this) {
+                $mensajesEnviado->setIdEmisor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Mensaje>
+     */
+    public function getMensajesRecibidos(): Collection
+    {
+        return $this->mensajesRecibidos;
+    }
+
+    public function addMensajesRecibido(Mensaje $mensajesRecibido): static
+    {
+        if (!$this->mensajesRecibidos->contains($mensajesRecibido)) {
+            $this->mensajesRecibidos->add($mensajesRecibido);
+            $mensajesRecibido->setIdReceptor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMensajesRecibido(Mensaje $mensajesRecibido): static
+    {
+        if ($this->mensajesRecibidos->removeElement($mensajesRecibido)) {
+            // set the owning side to null (unless already changed)
+            if ($mensajesRecibido->getIdReceptor() === $this) {
+                $mensajesRecibido->setIdReceptor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Visualizacion>
+     */
+    public function getVideosVistos(): Collection
+    {
+        return $this->videosVistos;
+    }
+
+    public function addVideosVisto(Visualizacion $videosVisto): static
+    {
+        if (!$this->videosVistos->contains($videosVisto)) {
+            $this->videosVistos->add($videosVisto);
+            $videosVisto->setIdUsuario($this);
+        }
+
+        return $this;
+    }
+
+    public function removeVideosVisto(Visualizacion $videosVisto): static
+    {
+        if ($this->videosVistos->removeElement($videosVisto)) {
+            // set the owning side to null (unless already changed)
+            if ($videosVisto->getIdUsuario() === $this) {
+                $videosVisto->setIdUsuario(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, TokenAcceso>
+     */
+    public function getTokenAccesos(): Collection
+    {
+        return $this->tokenAccesos;
+    }
+
+    public function addTokenAcceso(TokenAcceso $tokenAcceso): static
+    {
+        if (!$this->tokenAccesos->contains($tokenAcceso)) {
+            $this->tokenAccesos->add($tokenAcceso);
+            $tokenAcceso->setIdUsuario($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTokenAcceso(TokenAcceso $tokenAcceso): static
+    {
+        if ($this->tokenAccesos->removeElement($tokenAcceso)) {
+            // set the owning side to null (unless already changed)
+            if ($tokenAcceso->getIdUsuario() === $this) {
+                $tokenAcceso->setIdUsuario(null);
+            }
+        }
+
+        return $this;
+    }
+}
