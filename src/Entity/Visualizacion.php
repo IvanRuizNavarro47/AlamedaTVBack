@@ -6,6 +6,7 @@ use App\Repository\VisualizacionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: VisualizacionRepository::class)]
+#[ORM\Table(name: "visualizacion", schema: "alamedatv")]
 class Visualizacion
 {
     #[ORM\Id]

@@ -6,6 +6,7 @@ use App\Repository\ValoracionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ValoracionRepository::class)]
+#[ORM\Table(name: "valoracion", schema: "alamedatv")]
 class Valoracion
 {
     #[ORM\Id]
@@ -19,7 +20,7 @@ class Valoracion
     #[ORM\Column]
     private ?bool $no_me_gusta = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 11)]
     private ?string $tipo = null;
 
     #[ORM\ManyToOne(inversedBy: 'valoraciones')]

@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CanalRepository::class)]
+#[ORM\Table(name: "canal", schema: "alamedatv")]
 class Canal
 {
     #[ORM\Id]
@@ -16,7 +17,7 @@ class Canal
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 2500)]
+    #[ORM\Column(length: 500)]
     private ?string $descripcion = null;
 
     #[ORM\Column(length: 500)]

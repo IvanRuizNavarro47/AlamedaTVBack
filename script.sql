@@ -13,13 +13,16 @@ drop table if exists usuario;
 
 
 create table usuario
-(   
-     id serial not null,
-     username varchar(25) not null,
-     "password" varchar(500) not null,
-     rol int2 not null,
-     email varchar(50) not null,
-     primary key (id)
+(
+    id serial not null,
+    username varchar(50) not null,
+    password varchar(50) not null,
+    rol varchar(50) not null,
+    nombre varchar(50),
+    apellidos varchar(100),
+    fecha_nacimiento timestamp(6),
+    email varchar(50) not null,
+    primary key (id)
 );
 
 create table token_acceso
@@ -35,8 +38,8 @@ create table token_acceso
 create table notificacion
 (
     id serial not null,
-    contenido varchar(255),
-    tipo int2,
+    descripcion varchar(255),
+    tipo varchar(50),
     visto bool,
     fecha timestamp(6) default now(),
     id_usuario int4 not null,
@@ -47,7 +50,7 @@ create table notificacion
 create table mensaje
 (
     id serial not null,
-    mensaje varchar(255),
+    mensaje varchar(500),
     fecha_hora timestamp(6) default now(),
     id_emisor int4 not null,
     id_receptor int4 not null,
@@ -59,12 +62,9 @@ create table mensaje
 create table canal
 (
     id serial not null,
-    nombre varchar(30),
-    apellidos varchar(30),
-    descripcion varchar(255),
-    fecha_nacimiento timestamp(6) default now(),
+    descripcion varchar(500),
     fecha_creacion timestamp(6) default now(),
-    foto varchar,
+    url_imagen varchar(500),
     id_usuario int4 not null,
     primary key (id),
     constraint canal_usuario_fk foreign key (id_usuario) references usuario (id)
@@ -83,13 +83,13 @@ create table suscripcion
 create table video
 (
     id serial not null,
-    titulo varchar(100),
-    url varchar(255),
-    fecha_publicacion timestamp(6) default now(),
-    descripcion varchar(255),
+    titulo varchar(100) not null,
+    url varchar(500) not null,
+    fecha_publicacion timestamp(6) default now() not null,
+    descripcion varchar(1000),
     id_canal int4 not null,
     primary key (id),
-    constraint video_canal_fk foreign key (id_canal) references canal (id)    
+    constraint video_canal_fk foreign key (id_canal) references canal (id)
 );
 
 create table visualizacion
@@ -99,13 +99,14 @@ create table visualizacion
     id_usuario int4 not null,
     primary key (id),
     constraint visualizacion_video_fk foreign key (id_video) references video (id),
-    constraint visualizacion_usuario_fk foreign key (id_usuario) references usuario (id) 
+    constraint visualizacion_usuario_fk foreign key (id_usuario) references usuario (id)
 );
 
 create table etiqueta
 (
     id serial not null,
-    nombre varchar(50)
+    nombre varchar(50),
+    primary key (id)
 );
 
 create table etiqueta_video
@@ -121,8 +122,8 @@ create table etiqueta_video
 create table comentario
 (
     id serial not null,
-    contenido varchar(255),
-    esrespuesta bool,
+    contenido varchar(500),
+    respuesta bool,
     fecha_publicacion timestamp(6) default now(),
     id_comentario int4,
     id_video int4 not null,
@@ -136,9 +137,9 @@ create table comentario
 create table valoracion
 (
     id serial not null,
-    "like" bool,
-    dislike bool,
-    tipo int2,
+    me_gusta bool,
+    no_me_gusta bool,
+    tipo varchar(11),
     id_video int4,
     id_usuario int4,
     id_comentario int4,

@@ -6,6 +6,7 @@ use App\Repository\SuscripcionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SuscripcionRepository::class)]
+#[ORM\Table(name: "suscripcion", schema: "alamedatv")]
 class Suscripcion
 {
     #[ORM\Id]

@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TokenAccesoRepository::class)]
+#[ORM\Table(name: "token_acceso", schema: "alamedatv")]
 class TokenAcceso
 {
     #[ORM\Id]
@@ -14,7 +15,7 @@ class TokenAcceso
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 800)]
     private ?string $token = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]

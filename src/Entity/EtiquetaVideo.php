@@ -6,6 +6,7 @@ use App\Repository\EtiquetaVideoRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EtiquetaVideoRepository::class)]
+#[ORM\Table(name: "etiqueta_video", schema: "alamedatv")]
 class EtiquetaVideo
 {
     #[ORM\Id]
