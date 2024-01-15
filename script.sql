@@ -2,6 +2,8 @@ drop table if exists comentario;
 drop table if exists etiqueta_video;
 drop table if exists etiqueta;
 drop table if exists visualizacion;
+drop table if exists me_gusta;
+drop table if exists no_me_gusta;
 drop table if exists video;
 drop table if exists suscripcion;
 drop table if exists canal;
