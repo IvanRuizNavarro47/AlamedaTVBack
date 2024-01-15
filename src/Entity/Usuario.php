@@ -44,9 +44,6 @@ class Usuario
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Comentario::class)]
     private Collection $comentarios;
 
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Valoracion::class)]
-    private Collection $valoraciones;
-
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Notificacion::class)]
     private Collection $notificaciones;
 
@@ -68,7 +65,6 @@ class Usuario
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
-        $this->valoraciones = new ArrayCollection();
         $this->notificaciones = new ArrayCollection();
         $this->suscripciones = new ArrayCollection();
         $this->mensajesEnviados = new ArrayCollection();
@@ -207,36 +203,6 @@ class Usuario
             // set the owning side to null (unless already changed)
             if ($comentario->getIdUsuario() === $this) {
                 $comentario->setIdUsuario(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Valoracion>
-     */
-    public function getValoraciones(): Collection
-    {
-        return $this->valoraciones;
-    }
-
-    public function addValoracione(Valoracion $valoracione): static
-    {
-        if (!$this->valoraciones->contains($valoracione)) {
-            $this->valoraciones->add($valoracione);
-            $valoracione->setIdUsuario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeValoracione(Valoracion $valoracione): static
-    {
-        if ($this->valoraciones->removeElement($valoracione)) {
-            // set the owning side to null (unless already changed)
-            if ($valoracione->getIdUsuario() === $this) {
-                $valoracione->setIdUsuario(null);
             }
         }
 
