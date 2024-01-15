@@ -116,8 +116,8 @@ create table me_gusta
     id_video int4 not null,
     id_usuario int4 not null,
     primary key (id),
-    constraint visualizacion_video_fk foreign key (id_video) references video (id),
-    constraint visualizacion_usuario_fk foreign key (id_usuario) references usuario (id)
+    constraint me_gusta_video_fk foreign key (id_video) references video (id),
+    constraint me_gusta_usuario_fk foreign key (id_usuario) references usuario (id)
 );
 
 create table no_me_gusta
@@ -127,8 +127,8 @@ create table no_me_gusta
     id_video int4 not null,
     id_usuario int4 not null,
     primary key (id),
-    constraint visualizacion_video_no_fk foreign key (id_video) references video (id),
-    constraint visualizacion_usuario_no_fk foreign key (id_usuario) references usuario (id)
+    constraint no_me_gusta_video_fk foreign key (id_video) references video (id),
+    constraint no_me_gusta_usuario_fk foreign key (id_usuario) references usuario (id)
 );
 
 create table etiqueta
@@ -158,19 +158,4 @@ create table comentario
     primary key (id),
     constraint comentario_video_fk foreign key (id_video) references video (id),
     constraint comentario_usuario_fk foreign key (id_usuario) references usuario (id)
-);
-
-create table valoracion
-(
-    id serial not null,
-    me_gusta bool,
-    no_me_gusta bool,
-    tipo varchar(11),
-    id_video int4,
-    id_usuario int4,
-    id_comentario int4,
-    primary key (id),
-    constraint valoracion_comentario_fk foreign key (id_comentario) references comentario (id),
-    constraint valoracion_video_fk foreign key (id_video) references video (id),
-    constraint valoracion_usuario_fk foreign key (id_usuario) references usuario (id)
 );
