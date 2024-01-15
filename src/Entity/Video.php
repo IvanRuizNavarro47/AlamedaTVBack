@@ -36,9 +36,6 @@ class Video
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Comentario::class)]
     private Collection $comentarios;
 
-    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Valoracion::class)]
-    private Collection $valoraciones;
-
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: EtiquetaVideo::class)]
     private Collection $etiquetas;
 
@@ -48,7 +45,6 @@ class Video
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
-        $this->valoraciones = new ArrayCollection();
         $this->etiquetas = new ArrayCollection();
         $this->visualizaciones = new ArrayCollection();
     }
@@ -142,36 +138,6 @@ class Video
             // set the owning side to null (unless already changed)
             if ($comentario->getIdVideo() === $this) {
                 $comentario->setIdVideo(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Valoracion>
-     */
-    public function getValoraciones(): Collection
-    {
-        return $this->valoraciones;
-    }
-
-    public function addValoracione(Valoracion $valoracione): static
-    {
-        if (!$this->valoraciones->contains($valoracione)) {
-            $this->valoraciones->add($valoracione);
-            $valoracione->setIdVideo($this);
-        }
-
-        return $this;
-    }
-
-    public function removeValoracione(Valoracion $valoracione): static
-    {
-        if ($this->valoraciones->removeElement($valoracione)) {
-            // set the owning side to null (unless already changed)
-            if ($valoracione->getIdVideo() === $this) {
-                $valoracione->setIdVideo(null);
             }
         }
 

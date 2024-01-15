@@ -1,4 +1,3 @@
-drop table if exists valoracion;
 drop table if exists comentario;
 drop table if exists etiqueta_video;
 drop table if exists etiqueta;
@@ -8,10 +7,6 @@ drop table if exists suscripcion;
 drop table if exists canal;
 drop table if exists mensaje;
 drop table if exists notificacion;
-drop table if exists token_acceso;
-drop table if exists usuario;
-drop table if exists tipo_notificacion;
-drop table if exists rol;
 
 create table rol
 (

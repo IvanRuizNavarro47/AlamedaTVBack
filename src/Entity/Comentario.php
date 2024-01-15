@@ -40,13 +40,9 @@ class Comentario
     #[ORM\JoinColumn(nullable: false)]
     private ?Usuario $id_usuario = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_comentario', targetEntity: Valoracion::class)]
-    private Collection $valoraciones;
-
     public function __construct()
     {
         $this->respuestas = new ArrayCollection();
-        $this->valoraciones = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -152,36 +148,6 @@ class Comentario
     public function setIdUsuario(?Usuario $id_usuario): static
     {
         $this->id_usuario = $id_usuario;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Valoracion>
-     */
-    public function getValoraciones(): Collection
-    {
-        return $this->valoraciones;
-    }
-
-    public function addValoracione(Valoracion $valoracione): static
-    {
-        if (!$this->valoraciones->contains($valoracione)) {
-            $this->valoraciones->add($valoracione);
-            $valoracione->setIdComentario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeValoracione(Valoracion $valoracione): static
-    {
-        if ($this->valoraciones->removeElement($valoracione)) {
-            // set the owning side to null (unless already changed)
-            if ($valoracione->getIdComentario() === $this) {
-                $valoracione->setIdComentario(null);
-            }
-        }
 
         return $this;
     }
