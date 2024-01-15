@@ -12,7 +12,7 @@ drop table if exists notificacion;
 drop table if exists token_acceso;
 drop table if exists usuario;
 drop table if exists tipo_notificacion;
-drop table if exists rol;
+drop table if exists ro;
 
 create table rol
 (
