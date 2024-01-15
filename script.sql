@@ -1,14 +1,18 @@
 drop table if exists comentario;
 drop table if exists etiqueta_video;
 drop table if exists etiqueta;
-drop table if exists visualizacion;
 drop table if exists me_gusta;
 drop table if exists no_me_gusta;
+drop table if exists visualizacion;
 drop table if exists video;
-drop table if exists suscripcion;
+drop table if exists subscripcion;
 drop table if exists canal;
 drop table if exists mensaje;
 drop table if exists notificacion;
+drop table if exists token_acceso;
+drop table if exists usuario;
+drop table if exists tipo_notificacion;
+drop table if exists rol;
 
 create table rol
 (
@@ -84,14 +88,14 @@ create table canal
     constraint canal_usuario_fk foreign key (id_usuario) references usuario (id)
 );
 
-create table suscripcion
+create table subscripcion
 (
     id serial not null,
     id_canal int4 not null,
     id_usuario int4 not null,
     primary key (id),
-    constraint suscripcion_canal_fk foreign key (id_canal) references canal (id),
-    constraint suscripcion_usuario_fk foreign key (id_usuario) references usuario (id)
+    constraint subscripcion_canal_fk foreign key (id_canal) references canal (id),
+    constraint subscripcion_usuario_fk foreign key (id_usuario) references usuario (id)
 );
 
 create table video
@@ -104,6 +108,16 @@ create table video
     id_canal int4 not null,
     primary key (id),
     constraint video_canal_fk foreign key (id_canal) references canal (id)
+);
+
+create table visualizacion
+(
+    id serial not null,
+    id_usuario int4 not null,
+    id_video int4 not null,
+    primary key (id),
+    constraint visualizacion_usuario_fk foreign key (id_usuario) references usuario (id),
+    constraint visualizacion_video_fk foreign key (id_video) references video (id)
 );
 
 create table me_gusta
