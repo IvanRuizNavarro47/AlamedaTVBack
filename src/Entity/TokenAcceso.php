@@ -22,7 +22,7 @@ class TokenAcceso
     private ?\DateTimeInterface $fecha_expiracion = null;
 
     #[ORM\ManyToOne(inversedBy: 'tokenAccesos')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
     private ?Usuario $id_usuario = null;
 
     public function getId(): ?int

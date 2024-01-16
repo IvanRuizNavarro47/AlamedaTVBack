@@ -15,11 +15,11 @@ class Suscripcion
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'suscriptores')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_canal")]
     private ?Canal $id_canal = null;
 
     #[ORM\ManyToOne(inversedBy: 'suscripciones')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false,name:"id_suscriptor")]
     private ?Usuario $id_suscriptor = null;
 
     public function getId(): ?int

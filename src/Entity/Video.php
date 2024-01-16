@@ -30,7 +30,7 @@ class Video
     private ?string $descripcion = null;
 
     #[ORM\ManyToOne(inversedBy: 'videos')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_canal")]
     private ?Canal $id_canal = null;
 
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Comentario::class)]
@@ -45,12 +45,16 @@ class Video
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: MeGusta::class)]
     private Collection $meGustas;
 
+    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: NoMeGusta::class)]
+    private Collection $noMeGustas;
+
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
         $this->etiquetas = new ArrayCollection();
         $this->visualizaciones = new ArrayCollection();
         $this->meGustas = new ArrayCollection();
+        $this->noMeGustas = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -232,6 +236,36 @@ class Video
             // set the owning side to null (unless already changed)
             if ($meGusta->getIdVideo() === $this) {
                 $meGusta->setIdVideo(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, NoMeGusta>
+     */
+    public function getNoMeGustas(): Collection
+    {
+        return $this->noMeGustas;
+    }
+
+    public function addNoMeGusta(NoMeGusta $noMeGusta): static
+    {
+        if (!$this->noMeGustas->contains($noMeGusta)) {
+            $this->noMeGustas->add($noMeGusta);
+            $noMeGusta->setIdVideo($this);
+        }
+
+        return $this;
+    }
+
+    public function removeNoMeGusta(NoMeGusta $noMeGusta): static
+    {
+        if ($this->noMeGustas->removeElement($noMeGusta)) {
+            // set the owning side to null (unless already changed)
+            if ($noMeGusta->getIdVideo() === $this) {
+                $noMeGusta->setIdVideo(null);
             }
         }
 

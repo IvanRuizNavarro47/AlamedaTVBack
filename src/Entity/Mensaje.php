@@ -16,9 +16,11 @@ class Mensaje
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'mensajesEnviados')]
+    #[ORM\JoinColumn(nullable: false, name:"id_emisor")]
     private ?Usuario $id_emisor = null;
 
     #[ORM\ManyToOne(inversedBy: 'mensajesRecibidos')]
+    #[ORM\JoinColumn(nullable: false, name:"id_receptor")]
     private ?Usuario $id_receptor = null;
 
     #[ORM\Column(length: 500)]
