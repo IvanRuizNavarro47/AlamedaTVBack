@@ -62,6 +62,22 @@ class Usuario
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: TokenAcceso::class)]
     private Collection $tokenAccesos;
 
+    #[ORM\ManyToOne(inversedBy: 'usuarios')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Rol $id_rol = null;
+
+    public function getIdRol(): ?Rol
+    {
+        return $this->id_rol;
+    }
+
+    public function setIdRol(Rol $id_rol): static
+    {
+        $this->id_rol = $id_rol;
+
+        return $this;
+    }
+
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
