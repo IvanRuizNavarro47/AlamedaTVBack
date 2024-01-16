@@ -7,7 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Comentario>
+ * @extends ServiceEntityRepository<ComentarioController>
  *
  * @method Comentario|null find($id, $lockMode = null, $lockVersion = null)
  * @method Comentario|null findOneBy(array $criteria, array $orderBy = null)
@@ -22,7 +22,7 @@ class ComentarioRepository extends ServiceEntityRepository
     }
 
 //    /**
-//     * @return Comentario[] Returns an array of Comentario objects
+//     * @return ComentarioController[] Returns an array of ComentarioController objects
 //     */
 //    public function findByExampleField($value): array
 //    {
@@ -36,7 +36,7 @@ class ComentarioRepository extends ServiceEntityRepository
 //        ;
 //    }
 
-//    public function findOneBySomeField($value): ?Comentario
+//    public function findOneBySomeField($value): ?ComentarioController
 //    {
 //        return $this->createQueryBuilder('c')
 //            ->andWhere('c.exampleField = :val')

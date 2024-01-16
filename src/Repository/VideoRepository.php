@@ -7,7 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Video>
+ * @extends ServiceEntityRepository<VideoController>
  *
  * @method Video|null find($id, $lockMode = null, $lockVersion = null)
  * @method Video|null findOneBy(array $criteria, array $orderBy = null)
@@ -22,7 +22,7 @@ class VideoRepository extends ServiceEntityRepository
     }
 
 //    /**
-//     * @return Video[] Returns an array of Video objects
+//     * @return VideoController[] Returns an array of VideoController objects
 //     */
 //    public function findByExampleField($value): array
 //    {
@@ -36,7 +36,7 @@ class VideoRepository extends ServiceEntityRepository
 //        ;
 //    }
 
-//    public function findOneBySomeField($value): ?Video
+//    public function findOneBySomeField($value): ?VideoController
 //    {
 //        return $this->createQueryBuilder('v')
 //            ->andWhere('v.exampleField = :val')
