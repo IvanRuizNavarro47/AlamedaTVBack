@@ -18,9 +18,6 @@ class Notificacion
     #[ORM\Column(length: 255)]
     private ?string $descripcion = null;
 
-    #[ORM\Column(length: 50)]
-    private ?string $tipo = null;
-
     #[ORM\Column]
     private ?bool $visto = null;
 
@@ -28,21 +25,21 @@ class Notificacion
     private ?\DateTimeInterface $fecha = null;
 
     #[ORM\ManyToOne(inversedBy: 'notificaciones')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name: "id_usuario")]
     private ?Usuario $id_usuario = null;
 
     #[ORM\ManyToOne(inversedBy: 'notificaciones')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?TipoNotificacion $id_tipo_notificacion = null;
+    #[ORM\JoinColumn(nullable: false, name: "id_tipo")]
+    private ?TipoNotificacion $id_tipo = null;
 
-    public function getIdTipoNotificacion(): ?TipoNotificacion
+    public function getIdTipo(): ?TipoNotificacion
     {
-        return $this->id_tipo_notificacion;
+        return $this->id_tipo;
     }
 
-    public function setIdTipoNotificacion(TipoNotificacion $id_tipo_notificacion): static
+    public function setIdTipo(TipoNotificacion $id_tipo): static
     {
-        $this->id_tipo_notificacion = $id_tipo_notificacion;
+        $this->id_tipo = $id_tipo;
 
         return $this;
     }
@@ -60,18 +57,6 @@ class Notificacion
     public function setDescripcion(string $descripcion): static
     {
         $this->descripcion = $descripcion;
-
-        return $this;
-    }
-
-    public function getTipo(): ?string
-    {
-        return $this->tipo;
-    }
-
-    public function setTipo(string $tipo): static
-    {
-        $this->tipo = $tipo;
 
         return $this;
     }

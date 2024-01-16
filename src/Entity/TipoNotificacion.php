@@ -19,7 +19,7 @@ class TipoNotificacion
     #[ORM\Column(length: 100)]
     private ?string $nombre = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_tipo_notificacion', targetEntity: Notificacion::class)]
+    #[ORM\OneToMany(mappedBy: 'id_tipo', targetEntity: Notificacion::class)]
     private Collection $notificaciones;
 
     public function __construct()
@@ -39,7 +39,7 @@ class TipoNotificacion
     {
         if (!$this->notificaciones->contains($notificacion)) {
             $this->notificaciones->add($notificacion);
-            $notificacion->setIdTipoNotificacion($this);
+            $notificacion->setIdTipo($this);
         }
 
         return $this;
@@ -49,8 +49,8 @@ class TipoNotificacion
     {
         if ($this->notificaciones->removeElement($notificacion)) {
             // set the owning side to null (unless already changed)
-            if ($notificacion->getIdTipoNotificacion() === $this) {
-                $notificacion->setIdTipoNotificacion(null);
+            if ($notificacion->getIdTipo() === $this) {
+                $notificacion->setIdTipo(null);
             }
         }
 

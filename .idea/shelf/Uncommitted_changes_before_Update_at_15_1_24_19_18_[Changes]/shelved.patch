@@ -1,0 +1,37 @@
+Index: script.sql
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>drop table if exists valoracion;\ndrop table if exists comentario;\ndrop table if exists etiqueta_video;\ndrop table if exists etiqueta;\ndrop table if exists visualizacion;\ndrop table if exists video;\ndrop table if exists suscripcion;\ndrop table if exists canal;\ndrop table if exists mensaje;\ndrop table if exists notificacion;\ndrop table if exists token_acceso;\ndrop table if exists usuario;\ndrop table if exists tipo_notificacion;\ndrop table if exists rol;\n\ncreate table rol\n(\n    id serial not null,\n    nombre varchar(100),\n    primary key (id)\n);\n\ncreate table tipo_notificacion\n(\n    id serial not null,\n    nombre varchar(100),\n    primary key (id)\n);\n\ncreate table usuario\n(\n    id serial not null,\n    username varchar(50) not null,\n    password varchar(50) not null,\n    id_rol int4 not null,\n    nombre varchar(50),\n    apellidos varchar(100),\n    fecha_nacimiento timestamp(6),\n    email varchar(50) not null,\n    primary key (id),\n    constraint rol_usuario_fk foreign key (id_rol) references rol (id)\n);\n\ncreate table token_acceso\n(\n    id serial not null,\n    token varchar(800),\n    fecha_expiracion timestamp(6) default now(),\n    id_usuario int4 not null,\n    primary key (id),\n    constraint token_usuario_fk foreign key (id_usuario) references usuario (id)\n);\n\ncreate table notificacion\n(\n    id serial not null,\n    descripcion varchar(255),\n    id_tipo int4 not null,\n    visto bool,\n    fecha timestamp(6) default now(),\n    id_usuario int4 not null,\n    primary key (id),\n    constraint notificacion_usuario_fk foreign key (id_usuario) references usuario (id),\n    constraint notificacion_tipo_fk foreign key (id_tipo) references tipo_notificacion (id)\n);\n\ncreate table mensaje\n(\n    id serial not null,\n    mensaje varchar(500),\n    fecha_hora timestamp(6) default now(),\n    id_emisor int4 not null,\n    id_receptor int4 not null,\n    primary key (id),\n    constraint mensaje_emisor_fk foreign key (id_emisor) references usuario (id),\n    constraint mensaje_receptor_fk foreign key (id_receptor) references usuario (id)\n);\n\ncreate table canal\n(\n    id serial not null,\n    descripcion varchar(500),\n    fecha_creacion timestamp(6) default now(),\n    url_imagen varchar(500),\n    id_usuario int4 not null,\n    primary key (id),\n    constraint canal_usuario_fk foreign key (id_usuario) references usuario (id)\n);\n\ncreate table suscripcion\n(\n    id serial not null,\n    id_canal int4 not null,\n    id_usuario int4 not null,\n    primary key (id),\n    constraint suscripcion_canal_fk foreign key (id_canal) references canal (id),\n    constraint suscripcion_usuario_fk foreign key (id_usuario) references usuario (id)\n);\n\ncreate table video\n(\n    id serial not null,\n    titulo varchar(100) not null,\n    url varchar(500) not null,\n    fecha_publicacion timestamp(6) default now() not null,\n    descripcion varchar(1000),\n    id_canal int4 not null,\n    primary key (id),\n    constraint video_canal_fk foreign key (id_canal) references canal (id)\n);\n\ncreate table me_gusta\n(\n    id serial not null,\n    me_gusta boolean,\n    id_video int4 not null,\n    id_usuario int4 not null,\n    primary key (id),\n    constraint me_gusta_video_fk foreign key (id_video) references video (id),\n    constraint me_gusta_usuario_fk foreign key (id_usuario) references usuario (id)\n);\n\ncreate table no_me_gusta\n(\n    id serial not null,\n    no_me_gusta boolean,\n    id_video int4 not null,\n    id_usuario int4 not null,\n    primary key (id),\n    constraint no_me_gusta_video_fk foreign key (id_video) references video (id),\n    constraint no_me_gusta_usuario_fk foreign key (id_usuario) references usuario (id)\n);\n\ncreate table etiqueta\n(\n    id serial not null,\n    nombre varchar(50),\n    primary key (id)\n);\n\ncreate table etiqueta_video\n(\n    id serial not null,\n    id_etiqueta int4 not null,\n    id_video int4 not null,\n    primary key (id),\n    constraint etiqueta_etiqueta_fk foreign key (id_etiqueta) references etiqueta (id),\n    constraint etiqueta_video_fk foreign key (id_video) references video (id)\n);\n\ncreate table comentario\n(\n    id serial not null,\n    contenido varchar(500),\n    fecha_publicacion timestamp(6) default now(),\n    id_video int4 not null,\n    id_usuario int4,\n    primary key (id),\n    constraint comentario_video_fk foreign key (id_video) references video (id),\n    constraint comentario_usuario_fk foreign key (id_usuario) references usuario (id)\n);\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/script.sql b/script.sql
+--- a/script.sql	(revision bf1b539458a9ab9233427ead558fc39072afd31f)
++++ b/script.sql	(date 1705340096448)
+@@ -1,4 +1,3 @@
+-drop table if exists valoracion;
+ drop table if exists comentario;
+ drop table if exists etiqueta_video;
+ drop table if exists etiqueta;
+Index: .gitignore
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>\n###> symfony/framework-bundle ###\n/.env.local\n/.env.local.php\n/.env.*.local\n/config/secrets/prod/prod.decrypt.private.php\n/public/bundles/\n/var/\n/vendor/\n###< symfony/framework-bundle ###\n\n###> phpunit/phpunit ###\n/phpunit.xml\n.phpunit.result.cache\n###< phpunit/phpunit ###\n\n###> symfony/phpunit-bridge ###\n.phpunit.result.cache\n/phpunit.xml\n###< symfony/phpunit-bridge ###\n\n###> symfony/asset-mapper ###\n/public/assets/\n/assets/vendor\n###< symfony/asset-mapper ###\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore	(revision bf1b539458a9ab9233427ead558fc39072afd31f)
++++ b/.gitignore	(date 1704983002337)
+@@ -7,6 +7,11 @@
+ /public/bundles/
+ /var/
+ /vendor/
++/.idea/
++/migrations/
++/templates/
++/translations/
++/tests/
+ ###< symfony/framework-bundle ###
+ 
+ ###> phpunit/phpunit ###

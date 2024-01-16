@@ -24,9 +24,6 @@ class Usuario
     private ?string $password = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $rol = null;
-
-    #[ORM\Column(length: 50)]
     private ?string $nombre = null;
 
     #[ORM\Column(length: 100)]
@@ -118,18 +115,6 @@ class Usuario
     public function setPassword(string $password): static
     {
         $this->password = $password;
-
-        return $this;
-    }
-
-    public function getRol(): ?string
-    {
-        return $this->rol;
-    }
-
-    public function setRol(string $rol): static
-    {
-        $this->rol = $rol;
 
         return $this;
     }
