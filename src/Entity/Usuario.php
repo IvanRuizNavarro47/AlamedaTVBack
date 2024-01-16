@@ -78,6 +78,9 @@ class Usuario
         return $this;
     }
 
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: MeGusta::class)]
+    private Collection $meGustas;
+
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
@@ -87,6 +90,7 @@ class Usuario
         $this->mensajesRecibidos = new ArrayCollection();
         $this->videosVistos = new ArrayCollection();
         $this->tokenAccesos = new ArrayCollection();
+        $this->meGustas = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -399,6 +403,36 @@ class Usuario
             // set the owning side to null (unless already changed)
             if ($tokenAcceso->getIdUsuario() === $this) {
                 $tokenAcceso->setIdUsuario(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, MeGusta>
+     */
+    public function getMeGustas(): Collection
+    {
+        return $this->meGustas;
+    }
+
+    public function addMeGusta(MeGusta $meGusta): static
+    {
+        if (!$this->meGustas->contains($meGusta)) {
+            $this->meGustas->add($meGusta);
+            $meGusta->setIdUsuario($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMeGusta(MeGusta $meGusta): static
+    {
+        if ($this->meGustas->removeElement($meGusta)) {
+            // set the owning side to null (unless already changed)
+            if ($meGusta->getIdUsuario() === $this) {
+                $meGusta->setIdUsuario(null);
             }
         }
 

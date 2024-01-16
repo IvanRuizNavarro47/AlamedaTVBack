@@ -42,11 +42,15 @@ class Video
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Visualizacion::class)]
     private Collection $visualizaciones;
 
+    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: MeGusta::class)]
+    private Collection $meGustas;
+
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
         $this->etiquetas = new ArrayCollection();
         $this->visualizaciones = new ArrayCollection();
+        $this->meGustas = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -198,6 +202,36 @@ class Video
             // set the owning side to null (unless already changed)
             if ($visualizacione->getIdVideo() === $this) {
                 $visualizacione->setIdVideo(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, MeGusta>
+     */
+    public function getMeGustas(): Collection
+    {
+        return $this->meGustas;
+    }
+
+    public function addMeGusta(MeGusta $meGusta): static
+    {
+        if (!$this->meGustas->contains($meGusta)) {
+            $this->meGustas->add($meGusta);
+            $meGusta->setIdVideo($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMeGusta(MeGusta $meGusta): static
+    {
+        if ($this->meGustas->removeElement($meGusta)) {
+            // set the owning side to null (unless already changed)
+            if ($meGusta->getIdVideo() === $this) {
+                $meGusta->setIdVideo(null);
             }
         }
 
