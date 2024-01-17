@@ -78,6 +78,9 @@ class Usuario
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: MeGusta::class)]
     private Collection $meGustas;
 
+    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: NoMeGusta::class)]
+    private Collection $noMeGustas;
+
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
@@ -88,6 +91,7 @@ class Usuario
         $this->videosVistos = new ArrayCollection();
         $this->tokenAccesos = new ArrayCollection();
         $this->meGustas = new ArrayCollection();
+        $this->noMeGustas = new ArrayCollection();
     }
 
     public function getId(): ?int

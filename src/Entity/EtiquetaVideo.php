@@ -15,11 +15,11 @@ class EtiquetaVideo
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'videos')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_etiqueta")]
     private ?Etiqueta $id_etiqueta = null;
 
     #[ORM\ManyToOne(inversedBy: 'etiquetas')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_video")]
     private ?Video $id_video = null;
 
     public function getId(): ?int

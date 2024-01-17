@@ -20,24 +20,18 @@ class Comentario
     #[ORM\Column(length: 500)]
     private ?string $contenido = null;
 
-    #[ORM\Column]
-    private ?bool $respuesta = null;
-
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTimeInterface $fecha_publicacion = null;
-
-    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'respuestas')]
-    private ?self $id_comentario = null;
 
     #[ORM\OneToMany(mappedBy: 'id_comentario', targetEntity: self::class)]
     private Collection $respuestas;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_video")]
     private ?Video $id_video = null;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
     private ?Usuario $id_usuario = null;
 
     public function __construct()
@@ -58,18 +52,6 @@ class Comentario
     public function setContenido(string $contenido): static
     {
         $this->contenido = $contenido;
-
-        return $this;
-    }
-
-    public function isRespuesta(): ?bool
-    {
-        return $this->respuesta;
-    }
-
-    public function setRespuesta(bool $respuesta): static
-    {
-        $this->respuesta = $respuesta;
 
         return $this;
     }
@@ -101,33 +83,6 @@ class Comentario
     /**
      * @return Collection<int, self>
      */
-    public function getRespuestas(): Collection
-    {
-        return $this->respuestas;
-    }
-
-    public function addRespuesta(self $respuesta): static
-    {
-        if (!$this->respuestas->contains($respuesta)) {
-            $this->respuestas->add($respuesta);
-            $respuesta->setIdComentario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRespuesta(self $respuesta): static
-    {
-        if ($this->respuestas->removeElement($respuesta)) {
-            // set the owning side to null (unless already changed)
-            if ($respuesta->getIdComentario() === $this) {
-                $respuesta->setIdComentario(null);
-            }
-        }
-
-        return $this;
-    }
-
     public function getIdVideo(): ?Video
     {
         return $this->id_video;

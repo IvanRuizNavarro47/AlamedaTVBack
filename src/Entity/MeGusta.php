@@ -17,11 +17,11 @@ class MeGusta
     private ?bool $me_gusta = null;
 
     #[ORM\ManyToOne(inversedBy: 'meGustas')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_video")]
     private ?Video $id_video = null;
 
     #[ORM\ManyToOne(inversedBy: 'meGustas')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
     private ?Usuario $id_usuario = null;
 
     public function getId(): ?int
