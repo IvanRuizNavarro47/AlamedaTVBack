@@ -47,7 +47,7 @@ class Usuario
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Notificacion::class)]
     private Collection $notificaciones;
 
-    #[ORM\OneToMany(mappedBy: 'id_suscriptor', targetEntity: Subscripcion::class)]
+    #[ORM\OneToMany(mappedBy: 'id_subscriptor', targetEntity: Subscripcion::class)]
     private Collection $subscripciones;
 
     #[ORM\OneToMany(mappedBy: 'id_emisor', targetEntity: Mensaje::class)]
@@ -275,7 +275,7 @@ class Usuario
     {
         if (!$this->subscripciones->contains($subscripciones)) {
             $this->subscripciones->add($subscripciones);
-            $subscripciones->setIdSuscriptor($this);
+            $subscripciones->setIdSubscriptor($this);
         }
 
         return $this;
@@ -285,8 +285,8 @@ class Usuario
     {
         if ($this->subscripciones->removeElement($subscripciones)) {
             // set the owning side to null (unless already changed)
-            if ($subscripciones->getIdSuscriptor() === $this) {
-                $subscripciones->setIdSuscriptor(null);
+            if ($subscripciones->getIdSubscriptor() === $this) {
+                $subscripciones->setIdSubscriptor(null);
             }
         }
 
