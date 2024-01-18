@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\CanalRepository;
-use App\Repository\SuscripcionRepository;
+use App\Repository\SubscripcionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
@@ -14,9 +14,9 @@ class SubscripcionController extends AbstractController
 {
 
     #[Route('', name: "api_subscripcion_list", methods: ["GET"])]
-    public function list(SuscripcionRepository $suscripcionRepository):JsonResponse
+    public function list(SubscripcionRepository $subscripcionRepository):JsonResponse
     {
-        $list = $suscripcionRepository->findAll();
+        $list = $subscripcionRepository->findAll();
 
         return $this->json($list);
     }

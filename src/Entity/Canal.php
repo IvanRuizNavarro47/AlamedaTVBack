@@ -33,13 +33,13 @@ class Canal
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
     private Collection $videos;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Suscripcion::class)]
-    private Collection $suscriptores;
+    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Subscripcion::class)]
+    private Collection $subscriptores;
 
     public function __construct()
     {
         $this->videos = new ArrayCollection();
-        $this->suscriptores = new ArrayCollection();
+        $this->subscriptores = new ArrayCollection();
     }
 
     public function getId(): ?int
