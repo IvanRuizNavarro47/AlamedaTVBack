@@ -27,8 +27,8 @@ class Canal
     private ?\DateTimeInterface $fecha_creacion = null;
 
     #[ORM\OneToOne(inversedBy: 'canal', cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false, name:"id_video")]
-    private ?Usuario $id_usuario = null;
+    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    private ?Usuario $usuario = null;
 
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
     private Collection $videos;

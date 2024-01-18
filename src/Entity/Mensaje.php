@@ -26,7 +26,7 @@ class Mensaje
     #[ORM\Column(length: 500)]
     private ?string $mensaje = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: "fecha_hora")]
     private ?\DateTimeInterface $fecha = null;
 
     public function getId(): ?int

@@ -6,6 +6,7 @@ use App\Repository\MeGustaRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: MeGustaRepository::class)]
+#[ORM\Table(name: "me_gusta", schema: "alamedatv")]
 class MeGusta
 {
     #[ORM\Id]

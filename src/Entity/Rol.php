@@ -25,6 +25,7 @@ class Rol
     public function __construct()
     {
         $this->usuarios = new ArrayCollection();
+        $this->usu = new ArrayCollection();
     }
 
     /**
@@ -70,6 +71,36 @@ class Rol
     public function setNombre(string $nombre): static
     {
         $this->nombre = $nombre;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Usuario>
+     */
+    public function getUsu(): Collection
+    {
+        return $this->usu;
+    }
+
+    public function addUsu(Usuario $usu): static
+    {
+        if (!$this->usu->contains($usu)) {
+            $this->usu->add($usu);
+            $usu->setRol($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUsu(Usuario $usu): static
+    {
+        if ($this->usu->removeElement($usu)) {
+            // set the owning side to null (unless already changed)
+            if ($usu->getRol() === $this) {
+                $usu->setRol(null);
+            }
+        }
 
         return $this;
     }
