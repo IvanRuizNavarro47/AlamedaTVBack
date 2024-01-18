@@ -24,6 +24,9 @@ class Usuario
     private ?string $password = null;
 
     #[ORM\Column(length: 50)]
+    private ?string $rol = null;
+
+    #[ORM\Column(length: 50)]
     private ?string $nombre = null;
 
     #[ORM\Column(length: 100)]
@@ -44,8 +47,8 @@ class Usuario
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Notificacion::class)]
     private Collection $notificaciones;
 
-    #[ORM\OneToMany(mappedBy: 'id_suscriptor', targetEntity: Suscripcion::class)]
-    private Collection $suscripciones;
+    #[ORM\OneToMany(mappedBy: 'id_suscriptor', targetEntity: Subscripcion::class)]
+    private Collection $subscripciones;
 
     #[ORM\OneToMany(mappedBy: 'id_emisor', targetEntity: Mensaje::class)]
     private Collection $mensajesEnviados;
@@ -85,7 +88,7 @@ class Usuario
     {
         $this->comentarios = new ArrayCollection();
         $this->notificaciones = new ArrayCollection();
-        $this->suscripciones = new ArrayCollection();
+        $this->subscripciones = new ArrayCollection();
         $this->mensajesEnviados = new ArrayCollection();
         $this->mensajesRecibidos = new ArrayCollection();
         $this->videosVistos = new ArrayCollection();
@@ -119,6 +122,18 @@ class Usuario
     public function setPassword(string $password): static
     {
         $this->password = $password;
+
+        return $this;
+    }
+
+    public function getRol(): ?string
+    {
+        return $this->rol;
+    }
+
+    public function setRol(string $rol): static
+    {
+        $this->rol = $rol;
 
         return $this;
     }
@@ -226,22 +241,22 @@ class Usuario
         return $this->notificaciones;
     }
 
-    public function addNotificacione(Notificacion $notificacione): static
+    public function addNotificacione(Notificacion $notificaciones): static
     {
-        if (!$this->notificaciones->contains($notificacione)) {
-            $this->notificaciones->add($notificacione);
-            $notificacione->setIdUsuario($this);
+        if (!$this->notificaciones->contains($notificaciones)) {
+            $this->notificaciones->add($notificaciones);
+            $notificaciones->setIdUsuario($this);
         }
 
         return $this;
     }
 
-    public function removeNotificacione(Notificacion $notificacione): static
+    public function removeNotificaciones(Notificacion $notificaciones): static
     {
-        if ($this->notificaciones->removeElement($notificacione)) {
+        if ($this->notificaciones->removeElement($notificaciones)) {
             // set the owning side to null (unless already changed)
-            if ($notificacione->getIdUsuario() === $this) {
-                $notificacione->setIdUsuario(null);
+            if ($notificaciones->getIdUsuario() === $this) {
+                $notificaciones->setIdUsuario(null);
             }
         }
 
@@ -249,29 +264,29 @@ class Usuario
     }
 
     /**
-     * @return Collection<int, Suscripcion>
+     * @return Collection<int, Subscripcion>
      */
-    public function getSuscripciones(): Collection
+    public function getSubscripciones(): Collection
     {
-        return $this->suscripciones;
+        return $this->subscripciones;
     }
 
-    public function addSuscripcione(Suscripcion $suscripcione): static
+    public function addSubscripciones(Subscripcion $subscripciones): static
     {
-        if (!$this->suscripciones->contains($suscripcione)) {
-            $this->suscripciones->add($suscripcione);
-            $suscripcione->setIdSuscriptor($this);
+        if (!$this->subscripciones->contains($subscripciones)) {
+            $this->subscripciones->add($subscripciones);
+            $subscripciones->setIdSuscriptor($this);
         }
 
         return $this;
     }
 
-    public function removeSuscripcione(Suscripcion $suscripcione): static
+    public function removeSubscripciones(Subscripcion $subscripciones): static
     {
-        if ($this->suscripciones->removeElement($suscripcione)) {
+        if ($this->subscripciones->removeElement($subscripciones)) {
             // set the owning side to null (unless already changed)
-            if ($suscripcione->getIdSuscriptor() === $this) {
-                $suscripcione->setIdSuscriptor(null);
+            if ($subscripciones->getIdSuscriptor() === $this) {
+                $subscripciones->setIdSuscriptor(null);
             }
         }
 
