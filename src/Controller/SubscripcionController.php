@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Repository\CanalRepository;
 use App\Repository\SubscripcionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;

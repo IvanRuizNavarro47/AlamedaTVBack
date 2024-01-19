@@ -23,8 +23,9 @@ class Usuario
     #[ORM\Column(length: 50)]
     private ?string $password = null;
 
-    #[ORM\Column(length: 50)]
-    private ?string $rol = null;
+    #[ORM\ManyToOne(inversedBy: 'usuarios')]
+    #[ORM\JoinColumn(nullable: false, name:"id_rol")]
+    private ?Rol $rol = null;
 
     #[ORM\Column(length: 50)]
     private ?string $nombre = null;
@@ -38,7 +39,7 @@ class Usuario
     #[ORM\Column(length: 100)]
     private ?string $email = null;
 
-    #[ORM\OneToOne(mappedBy: 'id_usuario', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'usuario', cascade: ['persist', 'remove'])]
     private ?Canal $canal = null;
 
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Comentario::class)]
@@ -62,9 +63,7 @@ class Usuario
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: TokenAcceso::class)]
     private Collection $tokenAccesos;
 
-    #[ORM\ManyToOne(inversedBy: 'usuarios')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Rol $id_rol = null;
+
 
     public function getIdRol(): ?Rol
     {
@@ -83,6 +82,7 @@ class Usuario
 
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: NoMeGusta::class)]
     private Collection $noMeGustas;
+
 
     public function __construct()
     {

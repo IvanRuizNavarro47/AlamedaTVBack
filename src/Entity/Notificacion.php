@@ -26,11 +26,11 @@ class Notificacion
 
     #[ORM\ManyToOne(inversedBy: 'notificaciones')]
     #[ORM\JoinColumn(nullable: false, name: "id_usuario")]
-    private ?Usuario $id_usuario = null;
+    private ?Usuario $usuario = null;
 
     #[ORM\ManyToOne(inversedBy: 'notificaciones')]
     #[ORM\JoinColumn(nullable: false, name: "id_tipo")]
-    private ?TipoNotificacion $id_tipo = null;
+    private ?TipoNotificacion $tipo = null;
 
     public function getIdTipo(): ?TipoNotificacion
     {
