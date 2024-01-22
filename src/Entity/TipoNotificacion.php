@@ -19,7 +19,7 @@ class TipoNotificacion
     #[ORM\Column(length: 100)]
     private ?string $nombre = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_tipo', targetEntity: Notificacion::class)]
+    #[ORM\OneToMany(mappedBy: 'tipo', targetEntity: Notificacion::class)]
     private Collection $notificaciones;
 
     public function __construct()
