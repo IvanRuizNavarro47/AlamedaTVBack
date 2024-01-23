@@ -83,17 +83,18 @@ class Canal
         return $this;
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function getUsuario(): ?Usuario
     {
-        return $this->id_usuario;
+        return $this->usuario;
     }
 
-    public function setIdUsuario(Usuario $id_usuario): static
+    public function setUsuario(Usuario $usuario): static
     {
-        $this->id_usuario = $id_usuario;
+        $this->usuario = $usuario;
 
         return $this;
     }
+
 
     /**
      * @return Collection<int, Video>

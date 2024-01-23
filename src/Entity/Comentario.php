@@ -23,16 +23,16 @@ class Comentario
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTimeInterface $fecha_publicacion = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_comentario', targetEntity: self::class)]
+    #[ORM\OneToMany(mappedBy: 'idComentario', targetEntity: self::class)]
     private Collection $respuestas;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
     #[ORM\JoinColumn(nullable: false, name:"id_video")]
-    private ?Video $id_video = null;
+    private ?Video $video = null;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
     #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
-    private ?Usuario $id_usuario = null;
+    private ?Usuario $usuario = null;
 
     public function __construct()
     {
@@ -68,41 +68,56 @@ class Comentario
         return $this;
     }
 
-    public function getIdComentario(): ?self
-    {
-        return $this->id_comentario;
-    }
-
-    public function setIdComentario(?self $id_comentario): static
-    {
-        $this->id_comentario = $id_comentario;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, self>
      */
-    public function getIdVideo(): ?Video
+    public function getRespuestas(): Collection
     {
-        return $this->id_video;
+        return $this->respuestas;
     }
 
-    public function setIdVideo(?Video $id_video): static
+    public function addRespuesta(self $respuesta): static
     {
-        $this->id_video = $id_video;
+        if (!$this->respuestas->contains($respuesta)) {
+            $this->respuestas->add($respuesta);
+            $respuesta->setIdComentario($this);
+        }
 
         return $this;
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function removeRespuesta(self $respuesta): static
     {
-        return $this->id_usuario;
+        if ($this->respuestas->removeElement($respuesta)) {
+            // set the owning side to null (unless already changed)
+            if ($respuesta->getIdComentario() === $this) {
+                $respuesta->setIdComentario(null);
+            }
+        }
+
+        return $this;
     }
 
-    public function setIdUsuario(?Usuario $id_usuario): static
+    public function getVideo(): ?Video
     {
-        $this->id_usuario = $id_usuario;
+        return $this->video;
+    }
+
+    public function setVideo(?Video $video): static
+    {
+        $this->video = $video;
+
+        return $this;
+    }
+
+    public function getUsuario(): ?Usuario
+    {
+        return $this->usuario;
+    }
+
+    public function setUsuario(?Usuario $usuario): static
+    {
+        $this->usuario = $usuario;
 
         return $this;
     }
