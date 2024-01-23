@@ -1,8 +1,8 @@
 <?php
 
-namespace App\DTOs;
+namespace App\DTO;
 
-class RolDTO
+class TipoNotificacionDTO
 {
     private ?int $id = null;
     private ?string $nombre = null;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\DTOs;
+namespace App\DTO;
 
 use App\Entity\Etiqueta;
 use App\Entity\Video;

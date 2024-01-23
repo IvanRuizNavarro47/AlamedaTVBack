@@ -1,13 +1,16 @@
 <?php
 
-namespace App\DTOs;
+namespace App\DTO;
 
 use App\Entity\Usuario;
 use App\Entity\Video;
 
-class VisualizacionDTO
+class ComentarioDTO
 {
     private ?int $id = null;
+    private ?string $contenido = null;
+    private ?\DateTimeInterface $fecha_publicacion = null;
     private ?Video $video = null;
     private ?Usuario $usuario = null;
+
 }
