@@ -35,7 +35,10 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     private ?string $apellidos = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    /**
+     * @ORM\Column(type="date")
+     */
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_nacimiento = null;
 
     #[ORM\Column(length: 100)]

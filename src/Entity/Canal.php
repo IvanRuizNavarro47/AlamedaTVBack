@@ -23,11 +23,14 @@ class Canal
     #[ORM\Column(length: 500)]
     private ?string $url_imagen = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    /**
+     * @ORM\Column(type="date")
+     */
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_creacion = null;
 
     #[ORM\OneToOne(inversedBy: 'canal', cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
@@ -71,16 +74,22 @@ class Canal
         return $this;
     }
 
-    public function getFechaCreacion(): ?\DateTimeInterface
+    public function setFechaCreacion(string $fecha_creacion): static
     {
-        return $this->fecha_creacion;
-    }
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_creacion);
 
-    public function setFechaCreacion(\DateTimeInterface $fecha_creacion): static
-    {
-        $this->fecha_creacion = $fecha_creacion;
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_creacion);
+        }
+
+        $this->fecha_creacion = $dateTime;
 
         return $this;
+    }
+
+    public function getFechaCreacion(): ?string
+    {
+        return $this->fecha_creacion?->format('d/m/Y');
     }
 
     public function getUsuario(): ?Usuario

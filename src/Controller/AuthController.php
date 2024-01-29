@@ -16,16 +16,30 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Route('/api/auth')]
 class AuthController extends AbstractController
 {
-    #[Route('', name: "registrar_usuario", methods: ["POST"])]
+    #[Route('/register', name: "registrar_usuario", methods: ["POST"])]
     public function register(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
 
         // Crear un nuevo usuario
         $user = new Usuario();
-        $user->setUsername($data['canal']['usuario']['username']);
+
+        $usernameExists = $entityManager->getRepository(Usuario::class)->usernameExists($data['canal']['usuario']['username']);
+        $emailExists = $entityManager->getRepository(Usuario::class)->emailExists($data['canal']['usuario']['email']);
+
+        if($usernameExists > 0){
+            return new JsonResponse(['message' => 'El username ya existe'], 301);
+        }else{
+            $user->setUsername($data['canal']['usuario']['username']);
+        }
+
+        if($emailExists > 0){
+            return new JsonResponse(['message' => 'El email ya existe'], 301);
+        }else{
+            $user->setEmail($data['canal']['usuario']['email']);
+        }
+
         $user->setPassword($passwordHasher->hashPassword($user, $data['canal']['usuario']['password']));
-        $user->setEmail($data['canal']['usuario']['email']);
         $user->setFechaNacimiento($data['canal']['usuario']['fechaNacimiento']);
         $user->setNombre($data['canal']['usuario']['nombre']);
         $user->setApellidos($data['canal']['usuario']['apellidos']);
@@ -48,7 +62,8 @@ class AuthController extends AbstractController
         $canal = new Canal();
         $canal->setDescripcion($data['canal']['descripcion']);
         $canal->setUrlImagen($data['canal']['url_imagen']);
-        $canal->setFechaCreacion(new DateTime());
+        $fechaActualString = (new DateTime())->format('d/m/Y');
+        $canal->setFechaCreacion($fechaActualString);
 
         // Establecer el usuario en el canal
         $user->setCanal($canal);

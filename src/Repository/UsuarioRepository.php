@@ -21,6 +21,27 @@ class UsuarioRepository extends ServiceEntityRepository
         parent::__construct($registry, Usuario::class);
     }
 
+    public function usernameExists($username): int
+    {
+        return $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)') // Selecciona la cuenta de las filas
+            ->andWhere('u.username = :username')
+            ->setParameter('username', $username)
+            ->getQuery()
+            ->getSingleScalarResult(); // Obtiene un solo resultado escalar (en este caso, el conteo)
+    }
+
+    public function emailExists($email): int
+    {
+        return $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)') // Selecciona la cuenta de las filas
+            ->andWhere('u.email = :email')
+            ->setParameter('email', $email)
+            ->getQuery()
+            ->getSingleScalarResult(); // Obtiene un solo resultado escalar (en este caso, el conteo)
+    }
+
+
 //    /**
 //     * @return Usuario[] Returns an array of Usuario objects
 //     */
