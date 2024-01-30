@@ -15,11 +15,11 @@ class Visualizacion
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'visualizaciones')]
-    #[ORM\JoinColumn(nullable: false, name:"id_video")]
+    #[ORM\JoinColumn(name: "id_video", nullable: false)]
     private ?Video $id_video = null;
 
     #[ORM\ManyToOne(inversedBy: 'videosVistos')]
-    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $id_usuario = null;
 
     public function getId(): ?int

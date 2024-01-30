@@ -21,15 +21,15 @@ class Notificacion
     #[ORM\Column]
     private ?bool $visto = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha = null;
 
     #[ORM\ManyToOne(inversedBy: 'notificaciones')]
-    #[ORM\JoinColumn(nullable: false, name: "id_usuario")]
+    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
     #[ORM\ManyToOne(inversedBy: 'notificaciones')]
-    #[ORM\JoinColumn(nullable: false, name: "id_tipo")]
+    #[ORM\JoinColumn(name: "id_tipo", nullable: false)]
     private ?TipoNotificacion $tipo = null;
 
     public function getIdTipo(): ?TipoNotificacion
@@ -73,16 +73,22 @@ class Notificacion
         return $this;
     }
 
-    public function getFecha(): ?\DateTimeInterface
+    public function setFecha(string $fecha): static
     {
-        return $this->fecha;
-    }
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha);
 
-    public function setFecha(\DateTimeInterface $fecha): static
-    {
-        $this->fecha = $fecha;
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha);
+        }
+
+        $this->fecha = $dateTime;
 
         return $this;
+    }
+
+    public function getFecha(): ?string
+    {
+        return $this->fecha?->format('d/m/Y');
     }
 
     public function getIdUsuario(): ?Usuario

@@ -16,17 +16,17 @@ class Mensaje
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'mensajesEnviados')]
-    #[ORM\JoinColumn(nullable: false, name:"id_emisor")]
+    #[ORM\JoinColumn(name: "id_emisor", nullable: false)]
     private ?Usuario $id_emisor = null;
 
     #[ORM\ManyToOne(inversedBy: 'mensajesRecibidos')]
-    #[ORM\JoinColumn(nullable: false, name:"id_receptor")]
+    #[ORM\JoinColumn(name: "id_receptor", nullable: false)]
     private ?Usuario $id_receptor = null;
 
     #[ORM\Column(length: 500)]
     private ?string $mensaje = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: "fecha_hora")]
+    #[ORM\Column(name: "fecha_hora", type: "datetime")]
     private ?\DateTimeInterface $fecha = null;
 
     public function getId(): ?int
@@ -70,15 +70,21 @@ class Mensaje
         return $this;
     }
 
-    public function getFecha(): ?\DateTimeInterface
+    public function setFecha(string $fecha): static
     {
-        return $this->fecha;
-    }
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha);
 
-    public function setFecha(\DateTimeInterface $fecha): static
-    {
-        $this->fecha = $fecha;
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha);
+        }
+
+        $this->fecha = $dateTime;
 
         return $this;
+    }
+
+    public function getFecha(): ?string
+    {
+        return $this->fecha?->format('d/m/Y');
     }
 }

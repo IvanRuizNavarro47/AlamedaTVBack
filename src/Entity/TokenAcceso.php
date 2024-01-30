@@ -18,11 +18,11 @@ class TokenAcceso
     #[ORM\Column(length: 800)]
     private ?string $token = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_expiracion = null;
 
     #[ORM\ManyToOne(inversedBy: 'tokenAccesos')]
-    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $id_usuario = null;
 
     public function getId(): ?int
@@ -42,16 +42,22 @@ class TokenAcceso
         return $this;
     }
 
-    public function getFechaExpiracion(): ?\DateTimeInterface
+    public function setFechaExpiracion(string $fecha_expiracion): static
     {
-        return $this->fecha_expiracion;
-    }
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_expiracion);
 
-    public function setFechaExpiracion(\DateTimeInterface $fecha_expiracion): static
-    {
-        $this->fecha_expiracion = $fecha_expiracion;
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_expiracion);
+        }
+
+        $this->fecha_expiracion = $dateTime;
 
         return $this;
+    }
+
+    public function getFechaExpiracion(): ?string
+    {
+        return $this->fecha_expiracion?->format('d/m/Y');
     }
 
     public function getIdUsuario(): ?Usuario

@@ -20,18 +20,18 @@ class Comentario
     #[ORM\Column(length: 500)]
     private ?string $contenido = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_publicacion = null;
 
     #[ORM\OneToMany(mappedBy: 'idComentario', targetEntity: self::class)]
     private Collection $respuestas;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(nullable: false, name:"id_video")]
+    #[ORM\JoinColumn(name: "id_video", nullable: false)]
     private ?Video $video = null;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
     public function __construct()
@@ -56,16 +56,22 @@ class Comentario
         return $this;
     }
 
-    public function getFechaPublicacion(): ?\DateTimeInterface
+    public function setFechaPublicacion(string $fecha_publicacion): static
     {
-        return $this->fecha_publicacion;
-    }
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_publicacion);
 
-    public function setFechaPublicacion(\DateTimeInterface $fecha_publicacion): static
-    {
-        $this->fecha_publicacion = $fecha_publicacion;
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_publicacion);
+        }
+
+        $this->fecha_publicacion = $dateTime;
 
         return $this;
+    }
+
+    public function getFechaPublicacion(): ?string
+    {
+        return $this->fecha_publicacion?->format('d/m/Y');
     }
 
     /**
