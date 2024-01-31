@@ -23,23 +23,23 @@ class Canal
     #[ORM\Column(length: 500)]
     private ?string $url_imagen = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_creacion = null;
 
     #[ORM\OneToOne(inversedBy: 'canal', cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
     private Collection $videos;
 
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Subscripcion::class)]
-    private Collection $subscriptores;
+    private Collection $suscriptores;
 
     public function __construct()
     {
         $this->videos = new ArrayCollection();
-        $this->subscriptores = new ArrayCollection();
+        $this->suscriptores = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -71,29 +71,36 @@ class Canal
         return $this;
     }
 
-    public function getFechaCreacion(): ?\DateTimeInterface
+    public function setFechaCreacion(string $fecha_creacion): static
     {
-        return $this->fecha_creacion;
-    }
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_creacion);
 
-    public function setFechaCreacion(\DateTimeInterface $fecha_creacion): static
-    {
-        $this->fecha_creacion = $fecha_creacion;
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_creacion);
+        }
+
+        $this->fecha_creacion = $dateTime;
 
         return $this;
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function getFechaCreacion(): ?string
     {
-        return $this->id_usuario;
+        return $this->fecha_creacion?->format('d/m/Y');
     }
 
-    public function setIdUsuario(Usuario $id_usuario): static
+    public function getUsuario(): ?Usuario
     {
-        $this->id_usuario = $id_usuario;
+        return $this->usuario;
+    }
+
+    public function setUsuario(Usuario $usuario): static
+    {
+        $this->usuario = $usuario;
 
         return $this;
     }
+
 
     /**
      * @return Collection<int, Video>
@@ -133,22 +140,22 @@ class Canal
         return $this->suscriptores;
     }
 
-    public function addSuscriptore(Suscripcion $suscriptore): static
+    public function addSuscriptore(Suscripcion $suscriptor): static
     {
-        if (!$this->suscriptores->contains($suscriptore)) {
-            $this->suscriptores->add($suscriptore);
-            $suscriptore->setIdCanal($this);
+        if (!$this->suscriptores->contains($suscriptor)) {
+            $this->suscriptores->add($suscriptor);
+            $suscriptor->setIdCanal($this);
         }
 
         return $this;
     }
 
-    public function removeSuscriptore(Suscripcion $suscriptore): static
+    public function removeSuscriptor(Suscripcion $suscriptor): static
     {
-        if ($this->suscriptores->removeElement($suscriptore)) {
+        if ($this->suscriptores->removeElement($suscriptor)) {
             // set the owning side to null (unless already changed)
-            if ($suscriptore->getIdCanal() === $this) {
-                $suscriptore->setIdCanal(null);
+            if ($suscriptor->getIdCanal() === $this) {
+                $suscriptor->setIdCanal(null);
             }
         }
 

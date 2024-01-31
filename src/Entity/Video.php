@@ -23,13 +23,13 @@ class Video
     #[ORM\Column(length: 500)]
     private ?string $url = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_publicacion = null;
 
     #[ORM\Column(length: 1000)]
     private ?string $descripcion = null;
 
-    #[ORM\ManyToOne(inversedBy: 'videos')]
+    #[ORM\ManyToOne(inversedBy: 'videos', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, name:"id_canal")]
     private ?Canal $id_canal = null;
 

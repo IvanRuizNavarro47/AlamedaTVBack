@@ -7,10 +7,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UsuarioRepository::class)]
 #[ORM\Table(name: "usuario", schema: "alamedatv")]
-class Usuario
+class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -24,7 +26,7 @@ class Usuario
     private ?string $password = null;
 
     #[ORM\ManyToOne(inversedBy: 'usuarios')]
-    #[ORM\JoinColumn(nullable: false, name:"id_rol")]
+    #[ORM\JoinColumn(nullable: false, name:"rol")]
     private ?Rol $rol = null;
 
     #[ORM\Column(length: 50)]
@@ -33,7 +35,10 @@ class Usuario
     #[ORM\Column(length: 100)]
     private ?string $apellidos = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    /**
+     * @ORM\Column(type="date")
+     */
+    #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_nacimiento = null;
 
     #[ORM\Column(length: 100)]
@@ -131,10 +136,9 @@ class Usuario
         return $this->rol;
     }
 
-    public function setRol(string $rol): static
+    public function setRol(?Rol $rol): static
     {
         $this->rol = $rol;
-
         return $this;
     }
 
@@ -169,7 +173,15 @@ class Usuario
 
     public function setFechaNacimiento(\DateTimeInterface $fecha_nacimiento): static
     {
-        $this->fecha_nacimiento = $fecha_nacimiento;
+        // Ajustar el formato para que coincida con el formato real de la cadena de fecha
+        $dateTime = \DateTime::createFromFormat('d/m/Y H:i:s', $fecha_nacimiento . ' 00:00:00');
+
+        if ($dateTime === false) {
+            // Manejar el error de análisis de fecha aquí, lanzar una excepción o devolver un valor predeterminado según sea necesario.
+            throw new \InvalidArgumentException('Fecha de nacimiento no válida: ' . $fecha_nacimiento);
+        }
+
+        $this->fecha_nacimiento = $dateTime;
 
         return $this;
     }
@@ -194,8 +206,8 @@ class Usuario
     public function setCanal(Canal $canal): static
     {
         // set the owning side of the relation if necessary
-        if ($canal->getIdUsuario() !== $this) {
-            $canal->setIdUsuario($this);
+        if ($canal->getUsuario() !== $this) {
+            $canal->setUsuario($this);
         }
 
         $this->canal = $canal;
@@ -225,8 +237,8 @@ class Usuario
     {
         if ($this->comentarios->removeElement($comentario)) {
             // set the owning side to null (unless already changed)
-            if ($comentario->getIdUsuario() === $this) {
-                $comentario->setIdUsuario(null);
+            if ($comentario->getUsuario() === $this) {
+                $comentario->setUsuario(null);
             }
         }
 
@@ -441,5 +453,30 @@ class Usuario
         }
 
         return $this;
+    }
+
+    public function getRoles(): array
+    {
+        $roles = [];
+
+        // Asegúrate de que $this->rol sea un objeto Rol antes de intentar acceder a su propiedad
+        if ($this->rol instanceof Rol) {
+            $roles[] = $this->rol->getNombre();
+        }
+
+        // Agregar otros roles si es necesario
+
+        return $roles;
+    }
+
+
+    public function eraseCredentials()
+    {
+        // TODO: Implement eraseCredentials() method.
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return $this-> getUsername();
     }
 }

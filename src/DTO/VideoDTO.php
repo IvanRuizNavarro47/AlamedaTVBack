@@ -12,20 +12,20 @@ class VideoDTO
     private ?string $url = null;
     private ?\DateTimeInterface $fecha_publicacion = null;
     private ?string $descripcion = null;
-    private ?Canal $canal = null;
+    private ?int $canal = null;
 
     public function __construct(
         string $titulo,
         string $url,
-        DateTimeInterface $fecha_publicacion,
         string $descripcion,
-        Canal $canal,
-        ?int $id = null
+        int $canal,
+        ?int $id = null,
+        ?DateTimeInterface $fecha_publicacion = null
     ) {
         $this->id = $id;
         $this->titulo = $titulo;
         $this->url = $url;
-        $this->fecha_publicacion = $fecha_publicacion;
+        $this->fecha_publicacion = $fecha_publicacion ?: new \DateTime();
         $this->descripcion = $descripcion;
         $this->canal = $canal;
     }
@@ -50,12 +50,17 @@ class VideoDTO
         return $this->fecha_publicacion;
     }
 
+    public function getFechaPublicacionFormatted(): ?string
+    {
+        return $this->fecha_publicacion ? $this->fecha_publicacion->format('Y-m-d H:i:s.u') : null;
+    }
+
     public function getDescripcion(): string
     {
         return $this->descripcion;
     }
 
-    public function getCanal(): Canal
+    public function getCanal(): int
     {
         return $this->canal;
     }
