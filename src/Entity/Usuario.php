@@ -26,7 +26,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\ManyToOne(inversedBy: 'usuarios')]
-    #[ORM\JoinColumn(nullable: false, name:"id_rol")]
+    #[ORM\JoinColumn(nullable: false, name:"rol")]
     private ?Rol $rol = null;
 
     #[ORM\Column(length: 50)]

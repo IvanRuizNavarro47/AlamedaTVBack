@@ -29,8 +29,8 @@ class Video
     #[ORM\Column(length: 1000)]
     private ?string $descripcion = null;
 
-    #[ORM\ManyToOne(inversedBy: 'videos')]
-    #[ORM\JoinColumn(name: "id_canal", nullable: false)]
+    #[ORM\ManyToOne(inversedBy: 'videos', cascade: ['persist'])]
+    #[ORM\JoinColumn(nullable: false, name:"id_canal")]
     private ?Canal $id_canal = null;
 
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Comentario::class)]
@@ -86,22 +86,16 @@ class Video
         return $this;
     }
 
-    public function setFechaPublicacion(string $fecha_publicacion): static
+    public function getFechaPublicacion(): ?\DateTimeInterface
     {
-        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_publicacion);
-
-        if ($dateTime === false) {
-            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_publicacion);
-        }
-
-        $this->fecha_publicacion = $dateTime;
-
-        return $this;
+        return $this->fecha_publicacion;
     }
 
-    public function getFechaPublicacion(): ?string
+    public function setFechaPublicacion(\DateTimeInterface $fecha_publicacion): static
     {
-        return $this->fecha_publicacion?->format('d/m/Y');
+        $this->fecha_publicacion = $fecha_publicacion;
+
+        return $this;
     }
 
     public function getDescripcion(): ?string

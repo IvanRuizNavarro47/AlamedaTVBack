@@ -23,9 +23,6 @@ class Canal
     #[ORM\Column(length: 500)]
     private ?string $url_imagen = null;
 
-    /**
-     * @ORM\Column(type="date")
-     */
     #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_creacion = null;
 
@@ -37,12 +34,12 @@ class Canal
     private Collection $videos;
 
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Subscripcion::class)]
-    private Collection $subscriptores;
+    private Collection $suscriptores;
 
     public function __construct()
     {
         $this->videos = new ArrayCollection();
-        $this->subscriptores = new ArrayCollection();
+        $this->suscriptores = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -92,18 +89,12 @@ class Canal
         return $this->fecha_creacion?->format('d/m/Y');
     }
 
-    public function getUsuario(): ?Usuario
+    public function setIdUsuario(Usuario $id_usuario): static
     {
-        return $this->usuario;
-    }
-
-    public function setUsuario(Usuario $usuario): static
-    {
-        $this->usuario = $usuario;
+        $this->id_usuario = $id_usuario;
 
         return $this;
     }
-
 
     /**
      * @return Collection<int, Video>
@@ -143,22 +134,22 @@ class Canal
         return $this->suscriptores;
     }
 
-    public function addSuscriptore(Suscripcion $suscriptore): static
+    public function addSuscriptore(Suscripcion $suscriptor): static
     {
-        if (!$this->suscriptores->contains($suscriptore)) {
-            $this->suscriptores->add($suscriptore);
-            $suscriptore->setIdCanal($this);
+        if (!$this->suscriptores->contains($suscriptor)) {
+            $this->suscriptores->add($suscriptor);
+            $suscriptor->setIdCanal($this);
         }
 
         return $this;
     }
 
-    public function removeSuscriptore(Suscripcion $suscriptore): static
+    public function removeSuscriptor(Suscripcion $suscriptor): static
     {
-        if ($this->suscriptores->removeElement($suscriptore)) {
+        if ($this->suscriptores->removeElement($suscriptor)) {
             // set the owning side to null (unless already changed)
-            if ($suscriptore->getIdCanal() === $this) {
-                $suscriptore->setIdCanal(null);
+            if ($suscriptor->getIdCanal() === $this) {
+                $suscriptor->setIdCanal(null);
             }
         }
 
