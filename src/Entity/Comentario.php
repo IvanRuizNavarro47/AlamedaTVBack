@@ -8,6 +8,8 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+
+
 #[ORM\Entity(repositoryClass: ComentarioRepository::class)]
 #[ORM\Table(name: "comentario", schema: "alamedatv")]
 class Comentario
@@ -23,21 +25,30 @@ class Comentario
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTimeInterface $fecha_publicacion = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_comentario', targetEntity: self::class)]
-    private Collection $respuestas;
+//    #[ORM\OneToMany(mappedBy: 'comentario', targetEntity: self::class)]
+//    private Collection $respuestas;
 
-    #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(nullable: false, name:"id_video")]
-    private ?Video $id_video = null;
+//    #[ORM\ManyToOne(inversedBy: 'comentarios')]
+//    #[ORM\JoinColumn(nullable: false, name:"id_video")]
+//    private ?Video $id_video = null;
+    #[ORM\ManyToOne(targetEntity: Video::class)]
+    #[ORM\JoinColumn(name: "id_video", referencedColumnName: "id", nullable: true)]
+    private Video $video;
 
-    #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
-    private ?Usuario $id_usuario = null;
+//    #[ORM\ManyToOne(inversedBy: 'comentarios')]
+//    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+//    private ?Usuario $id_usuario = null;
 
-    public function __construct()
-    {
-        $this->respuestas = new ArrayCollection();
-    }
+    #[ORM\ManyToOne(targetEntity: Usuario::class)]
+    #[ORM\JoinColumn(name: "id_usuario", referencedColumnName: "id", nullable: true)]
+    private Usuario $usuario;
+
+
+
+//    public function __construct()
+//    {
+//        $this->respuestas = new ArrayCollection();
+//    }
 
     public function getId(): ?int
     {
@@ -83,26 +94,26 @@ class Comentario
     /**
      * @return Collection<int, self>
      */
-    public function getIdVideo(): ?Video
+    public function getVideo(): ?Video
     {
-        return $this->id_video;
+        return $this->video;
     }
 
-    public function setIdVideo(?Video $id_video): static
+    public function setVideo(?Video $video): static
     {
-        $this->id_video = $id_video;
+        $this->video = $video;
 
         return $this;
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function getUsuario(): ?Usuario
     {
-        return $this->id_usuario;
+        return $this->usuario;
     }
 
-    public function setIdUsuario(?Usuario $id_usuario): static
+    public function setUsuario(?Usuario $usuario): static
     {
-        $this->id_usuario = $id_usuario;
+        $this->usuario = $usuario;
 
         return $this;
     }
