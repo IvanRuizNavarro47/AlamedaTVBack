@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use JMS\Serializer\Annotation as JMS;
 
 #[ORM\Entity(repositoryClass: UsuarioRepository::class)]
 #[ORM\Table(name: "usuario", schema: "alamedatv")]
@@ -27,7 +28,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\ManyToOne(inversedBy: 'usuarios')]
     #[ORM\JoinColumn(nullable: false, name:"id_rol")]
-    private ?Rol $rol = null;
+    #[JMS\MaxDepth(1)]
+    private ?Rol $id_rol = null;
 
     #[ORM\Column(length: 50)]
     private ?string $nombre = null;
@@ -67,20 +69,6 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: TokenAcceso::class)]
     private Collection $tokenAccesos;
-
-
-
-    public function getIdRol(): ?Rol
-    {
-        return $this->id_rol;
-    }
-
-    public function setIdRol(Rol $id_rol): static
-    {
-        $this->id_rol = $id_rol;
-
-        return $this;
-    }
 
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: MeGusta::class)]
     private Collection $meGustas;
@@ -131,14 +119,14 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getRol(): ?string
+    public function getIdRol(): ?Rol
     {
-        return $this->rol;
+        return $this->id_rol;
     }
 
-    public function setRol(?Rol $rol): static
+    public function setIdRol(?Rol $rol): static
     {
-        $this->rol = $rol;
+        $this->id_rol = $id_rol;
         return $this;
     }
 
@@ -186,7 +174,6 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-
 
     public function getEmail(): ?string
     {
@@ -462,15 +449,14 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         $roles = [];
 
         // Asegúrate de que $this->rol sea un objeto Rol antes de intentar acceder a su propiedad
-        if ($this->rol instanceof Rol) {
-            $roles[] = $this->rol->getNombre();
+        if ($this->id_rol instanceof Rol) {
+            $roles[] = $this->id_rol->getNombre();
         }
 
         // Agregar otros roles si es necesario
 
         return $roles;
     }
-
 
     public function eraseCredentials()
     {
