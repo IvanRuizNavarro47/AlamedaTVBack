@@ -29,7 +29,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToOne(inversedBy: 'usuarios')]
     #[ORM\JoinColumn(nullable: false, name:"id_rol")]
     #[JMS\MaxDepth(1)]
-    private ?Rol $id_rol = null;
+    private ?Rol $rol = null;
 
     #[ORM\Column(length: 50)]
     private ?string $nombre = null;
@@ -119,14 +119,14 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getIdRol(): ?Rol
+    public function getRol(): ?Rol
     {
-        return $this->id_rol;
+        return $this->rol;
     }
 
-    public function setIdRol(?Rol $rol): static
+    public function setRol(?Rol $rol): static
     {
-        $this->id_rol = $id_rol;
+        $this->rol = $rol;
         return $this;
     }
 
@@ -449,8 +449,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         $roles = [];
 
         // Asegúrate de que $this->rol sea un objeto Rol antes de intentar acceder a su propiedad
-        if ($this->id_rol instanceof Rol) {
-            $roles[] = $this->id_rol->getNombre();
+        if ($this->rol instanceof Rol) {
+            $roles[] = $this->rol->getNombre();
         }
 
         // Agregar otros roles si es necesario
