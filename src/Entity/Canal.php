@@ -33,7 +33,7 @@ class Canal
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
     private Collection $videos;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Subscripcion::class)]
+    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Suscripcion::class)]
     private Collection $suscriptores;
 
     public function __construct()
@@ -89,11 +89,16 @@ class Canal
         return $this->fecha_creacion?->format('d/m/Y');
     }
 
-    public function setIdUsuario(Usuario $id_usuario): static
+    public function setUsuario(Usuario $usuario): static
     {
-        $this->id_usuario = $id_usuario;
+        $this->usuario = $usuario;
 
         return $this;
+    }
+
+    public function getUsuario(): ?Usuario
+    {
+        return $this->usuario;
     }
 
     /**
