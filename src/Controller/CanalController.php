@@ -37,13 +37,6 @@ class CanalController extends AbstractController
                     'email',
                     'fechaNacimiento',
                 ],
-                'videos' => [
-                    'id',
-                    'titulo',
-                    'descripcion',
-                    'url',
-                    'fechaPublicacion',
-                ],
             ],
         ]);
         return new JsonResponse($jsonData, 200, [], true);
