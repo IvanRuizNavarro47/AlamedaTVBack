@@ -39,15 +39,4 @@ class EtiquetaController extends AbstractController
             return new JsonResponse(['error' => $e->getMessage()], 500);
         }
     }
-
-
-    /**
-    #[Route('', name: "api_etiqueta_list", methods: ["GET"])]
-    public function list(EtiquetaRepository $etiquetaRepository):JsonResponse
-    {
-        $list = $etiquetaRepository->findAll();
-
-        return $this->json($list);
-    }
-    */
 }
