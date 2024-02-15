@@ -44,5 +44,4 @@ class UsuarioController extends AbstractController
 
         return new JsonResponse(['id' => $usuario->getId()]);
     }
-
 }
