@@ -6,6 +6,8 @@ use App\Entity\Canal;
 use App\Entity\Rol;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Entity\Usuario;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,11 +18,17 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Route('/api/auth')]
 class AuthController extends AbstractController
 {
+//    private $emailService;
+
+//    public function __construct(MyEmailService $emailService)
+//    {
+//        $this->emailService = $emailService;
+//    }
+
     #[Route('/register', name: "registrar_usuario", methods: ["POST"])]
     public function register(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-
         // Crear un nuevo usuario
         $user = new Usuario();
 
@@ -77,5 +85,55 @@ class AuthController extends AbstractController
         return new JsonResponse(['message' => 'Usuario y canal registrados con éxito'], 201);
     }
 
+    #[Route('/recContrasena', name: "recuperar_contrasena", methods: ["POST"])]
+    public function recContrasena(Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer, UserPasswordHasherInterface $passwordHasher): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
 
+        // Buscar el usuario por su nombre de usuario
+        $usuario = $entityManager->getRepository(Usuario::class)->findOneBy(['username' => $data['username']]);
+
+        if ($usuario !== null && $usuario->getFechaNacimiento() == $data['fechaNacimiento'] && $usuario->getEmail() == $data['email']) {
+            // Generar un token único para restablecer la contraseña
+            $token = bin2hex(random_bytes(32)); // Genera un token aleatorio de 64 caracteres
+
+            // Almacena el token en la entidad del usuario
+            $usuario->setResetToken($token);
+            $entityManager->flush();
+            $tokenUrl = 'http://localhost:4200/cambiarPassword/' . $token;
+
+            // Envía el correo electrónico con el enlace de restablecimiento de contraseña
+            $email = (new Email())
+                ->from('alamedatv01@email.com')
+                ->to($usuario->getEmail())
+                ->subject('Recuperación de contraseña')
+                ->html('<p>Hola, sigue este enlace para restablecer tu contraseña: <a href="' . $tokenUrl . '">Restablecer contraseña</a></p>');
+
+            $mailer->send($email);
+        } else {
+            return new JsonResponse(['error' => 'Los datos no son correctos o no concuerdan con una cuenta existente.'], 400);
+        }
+
+        return new JsonResponse(['message' => 'Se ha enviado un correo electrónico con las instrucciones para restablecer la contraseña.', 'token' => $token], 201);
+    }
+
+    #[Route('/cambiarContrasena', name: 'change_password', methods: ['POST'])]
+    public function changePassword(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): JsonResponse
+    {
+        // Obtener los datos de la solicitud
+        $data = json_decode($request->getContent(), true);
+
+        $usuario = $entityManager->getRepository(Usuario::class)->findOneBy(['username' => $data['username']]);
+        $newPassword = $data['newPassword'];
+
+        // Hashear y actualizar la nueva contraseña del usuario
+        $usuario->setPassword($passwordHasher->hashPassword($usuario, $newPassword));
+
+        // Guardar los cambios en la base de datos
+        $entityManager->persist($usuario);
+        $entityManager->flush();
+
+        // Respuesta exitosa
+        return new JsonResponse(['message' => 'Contraseña cambiada exitosamente.'], 200);
+    }
 }

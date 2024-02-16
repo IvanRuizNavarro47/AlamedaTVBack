@@ -55,7 +55,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Notificacion::class)]
     private Collection $notificaciones;
 
-    #[ORM\OneToMany(mappedBy: 'id_subscriptor', targetEntity: Subscripcion::class)]
+    #[ORM\OneToMany(mappedBy: 'id_subscriptor', targetEntity: Suscripcion::class)]
     private Collection $subscripciones;
 
     #[ORM\OneToMany(mappedBy: 'id_emisor', targetEntity: Mensaje::class)]
@@ -75,6 +75,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: NoMeGusta::class)]
     private Collection $noMeGustas;
+
+    private $resetToken;
 
 
     public function __construct()
@@ -157,13 +159,13 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getFechaNacimiento(): ?string
     {
-        return $this->fecha_nacimiento->format('d/m/Y H:i:s');
+        return $this->fecha_nacimiento->format('d/m/Y');
     }
 
     public function setFechaNacimiento(string $fecha_nacimiento): static
     {
         // Ajustar el formato para que coincida con el formato real de la cadena de fecha
-        $dateTime = \DateTime::createFromFormat('d/m/Y H:i:s', $fecha_nacimiento . ' 00:00:00');
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_nacimiento);
 
         if ($dateTime === false) {
             // Manejar el error de análisis de fecha aquí, lanzar una excepción o devolver un valor predeterminado según sea necesario.
@@ -265,14 +267,14 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Collection<int, Subscripcion>
+     * @return Collection<int, Suscripcion>
      */
     public function getSubscripciones(): Collection
     {
         return $this->subscripciones;
     }
 
-    public function addSubscripciones(Subscripcion $subscripciones): static
+    public function addSubscripciones(Suscripcion $subscripciones): static
     {
         if (!$this->subscripciones->contains($subscripciones)) {
             $this->subscripciones->add($subscripciones);
@@ -282,7 +284,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function removeSubscripciones(Subscripcion $subscripciones): static
+    public function removeSubscripciones(Suscripcion $subscripciones): static
     {
         if ($this->subscripciones->removeElement($subscripciones)) {
             // set the owning side to null (unless already changed)
@@ -466,5 +468,17 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     public function getUserIdentifier(): string
     {
         return $this-> getUsername();
+    }
+
+    public function getResetToken(): ?string
+    {
+        return $this->resetToken;
+    }
+
+    public function setResetToken(?string $resetToken): self
+    {
+        $this->resetToken = $resetToken;
+
+        return $this;
     }
 }
