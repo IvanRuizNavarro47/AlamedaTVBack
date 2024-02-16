@@ -45,4 +45,11 @@ class ComentarioRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    public function persist(Comentario $comentario)
+    {
+    }
+
+    public function flush()
+    {
+    }
 }

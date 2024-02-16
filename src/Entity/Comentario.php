@@ -8,6 +8,8 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+
+
 #[ORM\Entity(repositoryClass: ComentarioRepository::class)]
 #[ORM\Table(name: "comentario", schema: "alamedatv")]
 class Comentario
@@ -23,21 +25,23 @@ class Comentario
     #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_publicacion = null;
 
-    #[ORM\OneToMany(mappedBy: 'idComentario', targetEntity: self::class)]
+    #[ORM\OneToMany(mappedBy: 'id_comentario', targetEntity: self::class)]
     private Collection $respuestas;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(name: "id_video", nullable: false)]
-    private ?Video $video = null;
+    #[ORM\JoinColumn(nullable: false, name:"id_video")]
+    private ?Video $id_video = null;
 
     #[ORM\ManyToOne(inversedBy: 'comentarios')]
-    #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
-    private ?Usuario $usuario = null;
+    #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
+    private ?Usuario $id_usuario = null;
 
-    public function __construct()
-    {
-        $this->respuestas = new ArrayCollection();
-    }
+
+
+//    public function __construct()
+//    {
+//        $this->respuestas = new ArrayCollection();
+//    }
 
     public function getId(): ?int
     {
@@ -104,7 +108,10 @@ class Comentario
         return $this;
     }
 
-    public function getVideo(): ?Video
+    /**
+     * @return Collection<int, self>
+     */
+    public function getIdVideo(): ?Video
     {
         return $this->video;
     }
