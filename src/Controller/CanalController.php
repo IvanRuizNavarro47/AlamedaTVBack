@@ -9,15 +9,23 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
+use App\Repository\UsuarioRepository;
 
 #[Route('/api/canal')]
 class CanalController extends AbstractController
 {
 
-    #[Route('/{id}', name: "api_canal_find", methods: ["GET"])]
-    public function getCanalByID($id,CanalRepository $canalRepository, SerializerInterface $serializer)
+    #[Route('/{username}', name: "api_canal_find", methods: ["GET"])]
+    public function getCanalByUsername(string $username, UsuarioRepository $usuarioRepository, CanalRepository $canalRepository, SerializerInterface $serializer)
     {   try {
-        $canal = $canalRepository->find($id);
+        $usuario = $usuarioRepository->findOneBy(['username' => $username]);
+
+        if (!$usuario) {
+            return new JsonResponse(['error' => 'Usuario no encontrado'], 404);
+        }
+
+        // Obtener el canal asociado al usuario
+        $canal = $canalRepository->findOneBy(['usuario' => $usuario]);
 
         if (!$canal) {
             return new JsonResponse(['error' => 'Canal no encontrado'], 404);
@@ -28,14 +36,18 @@ class CanalController extends AbstractController
                 'id',
                 'descripcion',
                 'urlImagen',
-                'fechaCreacion',
                 'usuario' => [
                     'id',
                     'username',
                     'nombre',
                     'apellidos',
                     'email',
-                    'fechaNacimiento',
+                ],
+                'videos' => [
+                    'id',
+                    'titulo',
+                    'url',
+                    // Otros atributos de Video que desees incluir
                 ],
             ],
         ]);
