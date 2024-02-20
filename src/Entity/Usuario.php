@@ -27,7 +27,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50)]
     private ?string $password = null;
 
-    #[ORM\ManyToOne(inversedBy: 'usuarios')]
+    #[ORM\ManyToOne(targetEntity: Rol::class)]
     #[ORM\JoinColumn(nullable: false, name:"id_rol")]
     #[JMS\MaxDepth(1)]
     private ?Rol $rol = null;
@@ -205,112 +205,24 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getCanal(): ?Canal
-    {
-        return $this->canal;
-    }
 
-    public function setCanal(Canal $canal): static
-    {
-        // set the owning side of the relation if necessary
-        if ($canal->getUsuario() !== $this) {
-            $canal->setUsuario($this);
-        }
 
-        $this->canal = $canal;
 
-        return $this;
-    }
 
     /**
      * @return Collection<int, Comentario>
      */
-    public function getComentarios(): Collection
-    {
-        return $this->comentarios;
-    }
 
-    public function addComentario(Comentario $comentario): static
-    {
-        if (!$this->comentarios->contains($comentario)) {
-            $this->comentarios->add($comentario);
-            $comentario->setIdUsuario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeComentario(Comentario $comentario): static
-    {
-        if ($this->comentarios->removeElement($comentario)) {
-            // set the owning side to null (unless already changed)
-            if ($comentario->getUsuario() === $this) {
-                $comentario->setUsuario(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Notificacion>
      */
-    public function getNotificaciones(): Collection
-    {
-        return $this->notificaciones;
-    }
 
-    public function addNotificacione(Notificacion $notificaciones): static
-    {
-        if (!$this->notificaciones->contains($notificaciones)) {
-            $this->notificaciones->add($notificaciones);
-            $notificaciones->setIdUsuario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeNotificaciones(Notificacion $notificaciones): static
-    {
-        if ($this->notificaciones->removeElement($notificaciones)) {
-            // set the owning side to null (unless already changed)
-            if ($notificaciones->getIdUsuario() === $this) {
-                $notificaciones->setIdUsuario(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Suscripcion>
      */
-    public function getSubscripciones(): Collection
-    {
-        return $this->subscripciones;
-    }
 
-    public function addSubscripciones(Suscripcion $subscripciones): static
-    {
-        if (!$this->subscripciones->contains($subscripciones)) {
-            $this->subscripciones->add($subscripciones);
-            $subscripciones->setIdSubscriptor($this);
-        }
-
-        return $this;
-    }
-
-    public function removeSubscripciones(Suscripcion $subscripciones): static
-    {
-        if ($this->subscripciones->removeElement($subscripciones)) {
-            // set the owning side to null (unless already changed)
-            if ($subscripciones->getIdSubscriptor() === $this) {
-                $subscripciones->setIdSubscriptor(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Mensaje>
@@ -475,6 +387,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $roles;
     }
+
 
     public function eraseCredentials()
     {
