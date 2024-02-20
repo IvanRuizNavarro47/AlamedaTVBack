@@ -4,64 +4,65 @@ namespace App\Controller;
 
 use App\Entity\Comentario;
 use App\Repository\ComentarioRepository;
+use App\Repository\UsuarioRepository;
 use App\Repository\VideoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/api/comentario')]
 class ComentarioController extends AbstractController
 {
-    #[Route('', name: "api_comentario_list", methods: ["GET"])]
-    public function list(ComentarioRepository $comentarioRepository):JsonResponse
+    #[Route('', name: 'api_comentario_list', methods: ['GET'])]
+    public function list(ComentarioRepository $comentarioRepository, SerializerInterface $serializer): JsonResponse
     {
+        // Obtén la lista de usuarios desde el repositorio
         $comentarios = $comentarioRepository->findAll();
 
-        return $this->json($comentarios);
-    }
-    #[Route('/{id}', name: 'api_comentario_get_by_id', methods: ['GET'])]
-    public function show(ComentarioRepository $comentarioRepository, int $id): JsonResponse
-    {
-        $comentarios = $comentarioRepository->findBy(["id"=>$id]);
-        return $this->json($comentarios);
-    }
+        // Serializa la lista de usuarios
+        $jsonContent = $serializer->serialize($comentarios, 'json', [
+            'circular_reference_handler' => function ($object) {
+                return $object->getId();
+            }
+        ]);
 
+        // Devuelve la respuesta JSON
+        return new JsonResponse($jsonContent, 200, [], true);
+    }
     #[Route('', name: 'api_comentarios_create', methods: ['POST'])]
-    public function create(ComentarioRepository $entityManager, Request $request,TurnoRepository $turnoRepository, TipoMonitorRepository $tipoMonitorRepository): JsonResponse
+    public function create(ComentarioRepository $entityManager, Request $request,ComentarioRepository $comentarioRepository, UsuarioRepository $usuarioRepository, VideoRepository $videoRepository): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
 
-        $monitor = new Monitor();
-        $monitor->setNombre($data['nombre']);
-        $monitor->setApellidos($data['apellidos']);
-        $monitor->setDni($data['dni']);
-        $monitor->setFechaNacimiento($data['fechaNacimiento']); //la fecha viene en formato 'd/m/Y'
+        $comentario = new Comentario();
+        $comentario->setContenido($data['contenido']);
+        $comentario->setFechaPublicacion($data['fechaPublicacion']); //la fecha viene en formato 'd/m/Y'
 
-        //Establecemos un turno o el turno por defecto
-        if(isset($data['id_turno'])){
-            $turno = $tipoMonitorRepository->find($data['id_turno']);
-            $monitor->setTurno($turno);
+        //Establecemos un usuario o el usuario por defecto
+        if(isset($data['id_usuario'])){
+            $usuario = $usuarioRepository->find($data['id_usuario']);
+            $comentario->setUsuario($usuario);
         }else{
-            $turnoPorDefecto = $turnoRepository->findAll();
-            $monitor->setTurno($turnoPorDefecto[0]);
+            $usuarioPorDefecto = $usuarioRepository->findAll();
+            $comentario->setUsuario($usuarioPorDefecto[2]);
         }
 
-        //Establecemos sus tipos
-        if (isset($data['tipos']) && is_array($data['tipos'])) {
-            foreach ($data['tipos'] as $tipoId) {
-                $tipoMonitor = $tipoMonitorRepository->find($tipoId);
-                if ($tipoMonitor instanceof TipoMonitor) {
-                    $monitor->addTipo($tipoMonitor);
-                }
-            }
+        //Establecemos un video o el video por defecto
+        if(isset($data['id_video'])){
+            $video = $videoRepository->find($data['id_video']);
+            $comentario->setVideo($video);
+        }else{
+            $videoPorDefecto = $videoRepository->findAll();
+            $comentario->setVideo($videoPorDefecto[14]);
         }
 
-        $entityManager->persist($monitor);
+        $entityManager->persist($comentario);
         $entityManager->flush();
 
-        return $this->json(['message' => 'Monitor creado'], Response::HTTP_CREATED);
+        return $this->json(['message' => 'comentario creado'], Response::HTTP_CREATED);
     }
 
 
