@@ -26,14 +26,14 @@ class Canal
     #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_creacion = null;
 
-    #[ORM\OneToOne(inversedBy: 'canal', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Usuario::class,cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
     #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
     private Collection $videos;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Subscripcion::class)]
+    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Suscripcion::class)]
     private Collection $suscriptores;
 
     public function __construct()
@@ -89,9 +89,14 @@ class Canal
         return $this->fecha_creacion?->format('d/m/Y');
     }
 
-    public function setIdUsuario(Usuario $id_usuario): static
+    public function getUsuario(): ?Usuario
     {
-        $this->id_usuario = $id_usuario;
+        return $this->usuario;
+    }
+
+    public function setUsuario(Usuario $usuario): static
+    {
+        $this->usuario = $usuario;
 
         return $this;
     }

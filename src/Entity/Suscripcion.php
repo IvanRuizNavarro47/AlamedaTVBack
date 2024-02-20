@@ -7,7 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SubscripcionRepository::class)]
 #[ORM\Table(name: "subscripcion", schema: "alamedatv")]
-class Subscripcion
+class Suscripcion
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

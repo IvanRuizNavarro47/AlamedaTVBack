@@ -26,10 +26,10 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50)]
     private ?string $password = null;
 
-    #[ORM\ManyToOne(inversedBy: 'usuarios')]
+    #[ORM\ManyToOne(targetEntity: Rol::class)]
     #[ORM\JoinColumn(nullable: false, name:"id_rol")]
     #[JMS\MaxDepth(1)]
-    private ?Rol $id_rol = null;
+    private ?Rol $rol = null;
 
     #[ORM\Column(length: 50)]
     private ?string $nombre = null;
@@ -45,18 +45,6 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 100)]
     private ?string $email = null;
-
-    #[ORM\OneToOne(mappedBy: 'usuario', cascade: ['persist', 'remove'])]
-    private ?Canal $canal = null;
-
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Comentario::class)]
-    private Collection $comentarios;
-
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Notificacion::class)]
-    private Collection $notificaciones;
-
-    #[ORM\OneToMany(mappedBy: 'id_subscriptor', targetEntity: Subscripcion::class)]
-    private Collection $subscripciones;
 
     #[ORM\OneToMany(mappedBy: 'id_emisor', targetEntity: Mensaje::class)]
     private Collection $mensajesEnviados;
@@ -75,6 +63,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: NoMeGusta::class)]
     private Collection $noMeGustas;
+
+    private $resetToken;
 
 
     public function __construct()
@@ -119,14 +109,14 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getIdRol(): ?Rol
+    public function getRol(): ?Rol
     {
-        return $this->id_rol;
+        return $this->rol;
     }
 
-    public function setIdRol(?Rol $rol): static
+    public function setRol(?Rol $rol): static
     {
-        $this->id_rol = $id_rol;
+        $this->rol = $rol;
         return $this;
     }
 
@@ -157,13 +147,13 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getFechaNacimiento(): ?string
     {
-        return $this->fecha_nacimiento->format('d/m/Y H:i:s');
+        return $this->fecha_nacimiento->format('d/m/Y');
     }
 
     public function setFechaNacimiento(string $fecha_nacimiento): static
     {
         // Ajustar el formato para que coincida con el formato real de la cadena de fecha
-        $dateTime = \DateTime::createFromFormat('d/m/Y H:i:s', $fecha_nacimiento . ' 00:00:00');
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_nacimiento);
 
         if ($dateTime === false) {
             // Manejar el error de análisis de fecha aquí, lanzar una excepción o devolver un valor predeterminado según sea necesario.
@@ -187,112 +177,24 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getCanal(): ?Canal
-    {
-        return $this->canal;
-    }
 
-    public function setCanal(Canal $canal): static
-    {
-        // set the owning side of the relation if necessary
-        if ($canal->getUsuario() !== $this) {
-            $canal->setUsuario($this);
-        }
 
-        $this->canal = $canal;
 
-        return $this;
-    }
 
     /**
      * @return Collection<int, Comentario>
      */
-    public function getComentarios(): Collection
-    {
-        return $this->comentarios;
-    }
 
-    public function addComentario(Comentario $comentario): static
-    {
-        if (!$this->comentarios->contains($comentario)) {
-            $this->comentarios->add($comentario);
-            $comentario->setIdUsuario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeComentario(Comentario $comentario): static
-    {
-        if ($this->comentarios->removeElement($comentario)) {
-            // set the owning side to null (unless already changed)
-            if ($comentario->getUsuario() === $this) {
-                $comentario->setUsuario(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Notificacion>
      */
-    public function getNotificaciones(): Collection
-    {
-        return $this->notificaciones;
-    }
 
-    public function addNotificacione(Notificacion $notificaciones): static
-    {
-        if (!$this->notificaciones->contains($notificaciones)) {
-            $this->notificaciones->add($notificaciones);
-            $notificaciones->setIdUsuario($this);
-        }
-
-        return $this;
-    }
-
-    public function removeNotificaciones(Notificacion $notificaciones): static
-    {
-        if ($this->notificaciones->removeElement($notificaciones)) {
-            // set the owning side to null (unless already changed)
-            if ($notificaciones->getIdUsuario() === $this) {
-                $notificaciones->setIdUsuario(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
-     * @return Collection<int, Subscripcion>
+     * @return Collection<int, Suscripcion>
      */
-    public function getSubscripciones(): Collection
-    {
-        return $this->subscripciones;
-    }
 
-    public function addSubscripciones(Subscripcion $subscripciones): static
-    {
-        if (!$this->subscripciones->contains($subscripciones)) {
-            $this->subscripciones->add($subscripciones);
-            $subscripciones->setIdSubscriptor($this);
-        }
-
-        return $this;
-    }
-
-    public function removeSubscripciones(Subscripcion $subscripciones): static
-    {
-        if ($this->subscripciones->removeElement($subscripciones)) {
-            // set the owning side to null (unless already changed)
-            if ($subscripciones->getIdSubscriptor() === $this) {
-                $subscripciones->setIdSubscriptor(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Mensaje>
@@ -449,14 +351,15 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         $roles = [];
 
         // Asegúrate de que $this->rol sea un objeto Rol antes de intentar acceder a su propiedad
-        if ($this->id_rol instanceof Rol) {
-            $roles[] = $this->id_rol->getNombre();
+        if ($this->rol instanceof Rol) {
+            $roles[] = $this->rol->getNombre();
         }
 
         // Agregar otros roles si es necesario
 
         return $roles;
     }
+
 
     public function eraseCredentials()
     {
@@ -466,5 +369,17 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     public function getUserIdentifier(): string
     {
         return $this-> getUsername();
+    }
+
+    public function getResetToken(): ?string
+    {
+        return $this->resetToken;
+    }
+
+    public function setResetToken(?string $resetToken): self
+    {
+        $this->resetToken = $resetToken;
+
+        return $this;
     }
 }

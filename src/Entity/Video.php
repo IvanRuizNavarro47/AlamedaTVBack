@@ -29,12 +29,9 @@ class Video
     #[ORM\Column(length: 1000)]
     private ?string $descripcion = null;
 
-    #[ORM\ManyToOne(inversedBy: 'videos', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: Canal::class, cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, name:"id_canal")]
     private ?Canal $id_canal = null;
-
-    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Comentario::class)]
-    private Collection $comentarios;
 
     #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: EtiquetaVideo::class)]
     private Collection $etiquetas;
@@ -50,7 +47,6 @@ class Video
 
     public function __construct()
     {
-        $this->comentarios = new ArrayCollection();
         $this->etiquetas = new ArrayCollection();
         $this->visualizaciones = new ArrayCollection();
         $this->meGustas = new ArrayCollection();
@@ -110,47 +106,9 @@ class Video
         return $this;
     }
 
-    public function getIdCanal(): ?Canal
-    {
-        return $this->id_canal;
-    }
 
-    public function setIdCanal(?Canal $id_canal): static
-    {
-        $this->id_canal = $id_canal;
 
-        return $this;
-    }
 
-    /**
-     * @return Collection<int, Comentario>
-     */
-    public function getComentarios(): Collection
-    {
-        return $this->comentarios;
-    }
-
-    public function addComentario(Comentario $comentario): static
-    {
-        if (!$this->comentarios->contains($comentario)) {
-            $this->comentarios->add($comentario);
-            $comentario->setIdVideo($this);
-        }
-
-        return $this;
-    }
-
-    public function removeComentario(Comentario $comentario): static
-    {
-        if ($this->comentarios->removeElement($comentario)) {
-            // set the owning side to null (unless already changed)
-            if ($comentario->getIdVideo() === $this) {
-                $comentario->setIdVideo(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, EtiquetaVideo>
