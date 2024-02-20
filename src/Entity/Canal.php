@@ -26,7 +26,7 @@ class Canal
     #[ORM\Column(type: "datetime")]
     private ?\DateTimeInterface $fecha_creacion = null;
 
-    #[ORM\OneToOne(inversedBy: 'canal', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Usuario::class,cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 

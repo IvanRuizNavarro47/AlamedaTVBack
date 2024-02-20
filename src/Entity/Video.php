@@ -125,32 +125,7 @@ class Video
     /**
      * @return Collection<int, Comentario>
      */
-    public function getComentarios(): Collection
-    {
-        return $this->comentarios;
-    }
 
-    public function addComentario(Comentario $comentario): static
-    {
-        if (!$this->comentarios->contains($comentario)) {
-            $this->comentarios->add($comentario);
-            $comentario->setIdVideo($this);
-        }
-
-        return $this;
-    }
-
-    public function removeComentario(Comentario $comentario): static
-    {
-        if ($this->comentarios->removeElement($comentario)) {
-            // set the owning side to null (unless already changed)
-            if ($comentario->getIdVideo() === $this) {
-                $comentario->setIdVideo(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, EtiquetaVideo>
