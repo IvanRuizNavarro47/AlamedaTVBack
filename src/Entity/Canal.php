@@ -89,9 +89,14 @@ class Canal
         return $this->fecha_creacion?->format('d/m/Y');
     }
 
-    public function setIdUsuario(Usuario $id_usuario): static
+    public function getUsuario(): ?Usuario
     {
-        $this->id_usuario = $id_usuario;
+        return $this->usuario;
+    }
+
+    public function setUsuario(Usuario $usuario): static
+    {
+        $this->usuario = $usuario;
 
         return $this;
     }

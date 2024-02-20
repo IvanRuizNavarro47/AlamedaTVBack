@@ -18,13 +18,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Route('/api/auth')]
 class AuthController extends AbstractController
 {
-//    private $emailService;
-
-//    public function __construct(MyEmailService $emailService)
-//    {
-//        $this->emailService = $emailService;
-//    }
-
     #[Route('/register', name: "registrar_usuario", methods: ["POST"])]
     public function register(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager): JsonResponse
     {
@@ -124,7 +117,7 @@ class AuthController extends AbstractController
         $data = json_decode($request->getContent(), true);
 
         $usuario = $entityManager->getRepository(Usuario::class)->findOneBy(['username' => $data['username']]);
-        $newPassword = $data['newPassword'];
+        $newPassword = $data['password'];
 
         // Hashear y actualizar la nueva contraseña del usuario
         $usuario->setPassword($passwordHasher->hashPassword($usuario, $newPassword));

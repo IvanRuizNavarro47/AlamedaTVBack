@@ -14,6 +14,9 @@ use App\DTO\VideoDTO;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\UsuarioRepository;
+use App\Entity\Usuario;
+use App\Entity\EtiquetaVideo;
 
 #[Route('/api/video')]
 class VideoController extends AbstractController
@@ -47,52 +50,55 @@ class VideoController extends AbstractController
         }
     }
 
-    #[Route('', name: 'api_create_video', methods: ['POST'])]
-    public function createVideo(Request $request,
-                                SerializerInterface $serializer,
-                                ValidatorInterface $validator,
-                                EntityManagerInterface $entityManager,
-                                CanalRepository $canalRepository)
+    public function __construct(EntityManagerInterface $entityManager, UsuarioRepository $usuarioRepository)
     {
-        try {
-            $data = $request->getContent();
-            $requestData = json_decode($data, true);
-
-            // Obtiene el ID del canal del array de datos
-            $canalId = $requestData['canal'];
-
-            // Valida y deserializa el JSON a VideoDTO
-            $videoDTO = $serializer->deserialize($data, VideoDTO::class, 'json');
-
-            // Valida el DTO
-            $errors = $validator->validate($videoDTO);
-            if (count($errors) > 0) {
-                return new JsonResponse(['error' => (string) $errors], 400);
-            }
-
-            // Obtiene el canal existente por su ID
-            $canal = $canalRepository->find($canalId);
-
-            // Verifica si el canal existe
-            if (!$canal) {
-                return new JsonResponse(['error' => 'Canal no encontrado'], 404);
-            }
-
-            // Mapea el DTO a la entidad Video
-            $video = new Video();
-            $video->setTitulo($videoDTO->getTitulo());
-            $video->setUrl($videoDTO->getUrl());
-            $video->setFechaPublicacion(new \DateTime());
-            $video->setDescripcion($videoDTO->getDescripcion());
-            $video->setIdCanal($canal);
-
-            $entityManager->persist($video);
-            $entityManager->flush();
-
-            return new JsonResponse(['message' => 'Video creado con éxito'], 201);
-        } catch (\Exception $e) {
-            return new JsonResponse(['error' => $e->getMessage()], 500);
-        }
+        $this->entityManager = $entityManager;
+        $this->usuarioRepository = $usuarioRepository;
     }
 
+    #[Route('', name: "api_video_upload", methods: ["POST"])]
+    public function uploadVideo(Request $request, UsuarioRepository $usuarioRepository): JsonResponse
+    {
+        // Obtener los datos del cuerpo de la solicitud
+        $data = json_decode($request->getContent(), true);
+
+        // Verificar si se recibieron los datos esperados
+        if (!isset($data['titulo'], $data['descripcion'], $data['url'], $data['etiquetas'], $data['username'])) {
+            return new JsonResponse(['error' => 'Datos incompletos'], 400);
+        }
+
+        // Obtener el usuario a través del username
+        $usuario = $usuarioRepository->findOneBy(['username' => $data['username']]);
+
+        // Verificar si el usuario existe
+        if (!$usuario) {
+            return new JsonResponse(['error' => 'Usuario no encontrado'], 404);
+        }
+
+        // Crear y persistir el nuevo video
+        $video = new Video();
+        $video->setTitulo($data['titulo']);
+        $video->setDescripcion($data['descripcion']);
+        $video->setUrl($data['url']);
+        $video->setFechaPublicacion(new \DateTime());
+        $video->setIdCanal($usuario->getCanal()); // Supongamos que tienes una relación entre Video y Usuario
+
+        $this->entityManager->persist($video);
+        $this->entityManager->flush();
+
+        // Crear y persistir las relaciones EtiquetaVideo
+        foreach ($data['etiquetas'] as $etiquetaId) {
+            $etiquetaVideo = new EtiquetaVideo();
+            $etiquetaVideo->setIdVideo($video);
+            // Asumiendo que existe un método setIdEtiqueta en tu entidad EtiquetaVideo
+            $etiquetaVideo->setIdEtiqueta($etiquetaId);
+
+            // Guardar la relación en la base de datos
+            $this->entityManager->persist($etiquetaVideo);
+        }
+
+        $this->entityManager->flush();
+
+        return new JsonResponse(['mensaje' => 'Video almacenado con éxito'], 200);
+    }
 }
