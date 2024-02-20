@@ -19,7 +19,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class AuthController extends AbstractController
 {
     #[Route('/register', name: "registrar_usuario", methods: ["POST"])]
-    public function register(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager): JsonResponse
+    public function register(Request $request, UserPasswordHasherInterface $passwordHasher, MailerInterface $mailer, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
         // Crear un nuevo usuario
@@ -44,6 +44,7 @@ class AuthController extends AbstractController
         $user->setFechaNacimiento($data['canal']['usuario']['fechaNacimiento']);
         $user->setNombre($data['canal']['usuario']['nombre']);
         $user->setApellidos($data['canal']['usuario']['apellidos']);
+        $user->setVerificado(false);
 
         // Obtener el nombre del rol
         $rolNombre = $data['canal']['usuario']['rol'];
@@ -75,7 +76,18 @@ class AuthController extends AbstractController
         $entityManager->persist($canal);
         $entityManager->flush();
 
-        return new JsonResponse(['message' => 'Usuario y canal registrados con éxito'], 201);
+        $url = 'http://localhost:4200/verificarCuenta';
+
+        // Envía el correo electrónico con el enlace de restablecimiento de contraseña
+        $email = (new Email())
+            ->from('alamedatv01@email.com')
+            ->to($user->getEmail())
+            ->subject('Verifique su cuenta')
+            ->html('<p>Hola, sigue este enlace para verificar su cuenta de AlamedaTV: <a href="' . $url . '">Verificar cuenta.</a></p>');
+
+        $mailer->send($email);
+
+        return new JsonResponse(['message' => 'Se ha registrado su cuenta con éxito, verifique la cuenta en su email.'], 201);
     }
 
     #[Route('/recContrasena', name: "recuperar_contrasena", methods: ["POST"])]
@@ -128,5 +140,28 @@ class AuthController extends AbstractController
 
         // Respuesta exitosa
         return new JsonResponse(['message' => 'Contraseña cambiada exitosamente.'], 200);
+    }
+
+    #[Route('/verificarCuenta', name: 'verificarCuenta', methods: ['POST'])]
+    public function verificarCuenta(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): JsonResponse
+    {
+        // Obtener los datos de la solicitud
+        $data = json_decode($request->getContent(), true);
+
+        $usuario = $entityManager->getRepository(Usuario::class)->findOneBy(['username' => $data['username']]);
+
+        if($usuario != null){
+            $usuario->setVerificado(true);
+
+            // Guardar los cambios en la base de datos
+            $entityManager->persist($usuario);
+            $entityManager->flush();
+
+            // Respuesta exitosa
+            return new JsonResponse(['message' => 'Su cuenta se ha verificado con éxito.'], 200);
+        }else{
+            return new JsonResponse(['message' => 'Usuario incorrecto.'], 404);
+        }
+
     }
 }

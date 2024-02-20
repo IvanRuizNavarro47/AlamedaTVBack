@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use phpDocumentor\Reflection\Types\Boolean;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use JMS\Serializer\Annotation as JMS;
@@ -45,6 +46,9 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 100)]
     private ?string $email = null;
+
+    #[ORM\Column(name: "cuenta_verificada")]
+    private ?bool $cuenta_verificada = null;
 
     #[ORM\OneToOne(mappedBy: 'usuario', cascade: ['persist', 'remove'])]
     private ?Canal $canal = null;
@@ -95,6 +99,18 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getVerficado(): ?bool
+    {
+        return $this->cuenta_verificada;
+    }
+
+    public function setVerificado(bool $cuenta_verificada): static
+    {
+        $this->cuenta_verificada = $cuenta_verificada;
+
+        return $this;
     }
 
     public function getUsername(): ?string

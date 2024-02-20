@@ -38,6 +38,7 @@ create table usuario
     apellidos varchar(100),
     fecha_nacimiento timestamp(6),
     email varchar(50) not null,
+    cuenta_verificada bool,
     primary key (id),
     constraint rol_usuario_fk foreign key (id_rol) references rol (id)
 );
