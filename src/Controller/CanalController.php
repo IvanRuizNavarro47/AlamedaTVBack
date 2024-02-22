@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Repository\CanalRepository;
-use App\Repository\VideoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;

@@ -16,37 +16,37 @@ class Visualizacion
 
     #[ORM\ManyToOne(inversedBy: 'visualizaciones')]
     #[ORM\JoinColumn(name: "id_video", nullable: false)]
-    private ?Video $id_video = null;
+    private ?Video $video = null;
 
     #[ORM\ManyToOne(inversedBy: 'videosVistos')]
     #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
-    private ?Usuario $id_usuario = null;
+    private ?Usuario $usuario = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdVideo(): ?Video
+    public function getVideo(): ?Video
     {
-        return $this->id_video;
+        return $this->video;
     }
 
-    public function setIdVideo(?Video $id_video): static
+    public function setVideo(?Video $video): static
     {
-        $this->id_video = $id_video;
+        $this->video = $video;
 
         return $this;
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function getUsuario(): ?Usuario
     {
-        return $this->id_usuario;
+        return $this->usuario;
     }
 
-    public function setIdUsuario(?Usuario $id_usuario): static
+    public function setUsuario(?Usuario $usuario): static
     {
-        $this->id_usuario = $id_usuario;
+        $this->usuario = $usuario;
 
         return $this;
     }

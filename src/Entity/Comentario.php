@@ -35,10 +35,6 @@ class Comentario
     #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
     private ?Usuario $usuario = null;
 
-//    public function __construct()
-//    {
-//        $this->respuestas = new ArrayCollection();
-//    }
 
     public function getId(): ?int
     {
@@ -109,6 +105,16 @@ class Comentario
         $this->video = $video;
 
         return $this;
+    }
+
+    public function getUsuario(): ?Usuario
+    {
+        return $this->usuario;
+    }
+
+    public function setUsuario(?Usuario $usuario): void
+    {
+        $this->usuario = $usuario;
     }
 
 

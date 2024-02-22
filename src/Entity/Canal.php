@@ -123,8 +123,8 @@ class Canal
     {
         if ($this->videos->removeElement($video)) {
             // set the owning side to null (unless already changed)
-            if ($video->getIdCanal() === $this) {
-                $video->setIdCanal(null);
+            if ($video->getCanal() === $this) {
+                $video->setCanal(null);
             }
         }
 

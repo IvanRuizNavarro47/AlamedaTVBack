@@ -31,18 +31,18 @@ class Video
 
     #[ORM\ManyToOne(targetEntity: Canal::class, cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, name:"id_canal")]
-    private ?Canal $id_canal = null;
+    private ?Canal $canal = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: EtiquetaVideo::class)]
+    #[ORM\OneToMany(mappedBy: 'video', targetEntity: EtiquetaVideo::class)]
     private Collection $etiquetas;
 
-    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: Visualizacion::class)]
+    #[ORM\OneToMany(mappedBy: 'video', targetEntity: Visualizacion::class)]
     private Collection $visualizaciones;
 
-    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: MeGusta::class)]
+    #[ORM\OneToMany(mappedBy: 'video', targetEntity: MeGusta::class)]
     private Collection $meGustas;
 
-    #[ORM\OneToMany(mappedBy: 'id_video', targetEntity: NoMeGusta::class)]
+    #[ORM\OneToMany(mappedBy: 'video', targetEntity: NoMeGusta::class)]
     private Collection $noMeGustas;
 
     public function __construct()
@@ -106,9 +106,15 @@ class Video
         return $this;
     }
 
+    public function getCanal(): ?Canal
+    {
+        return $this->canal;
+    }
 
-
-
+    public function setCanal(?Canal $canal): void
+    {
+        $this->canal = $canal;
+    }
 
     /**
      * @return Collection<int, EtiquetaVideo>
@@ -122,7 +128,7 @@ class Video
     {
         if (!$this->etiquetas->contains($etiqueta)) {
             $this->etiquetas->add($etiqueta);
-            $etiqueta->setIdVideo($this);
+            $etiqueta->setVideo($this);
         }
 
         return $this;
@@ -132,8 +138,8 @@ class Video
     {
         if ($this->etiquetas->removeElement($etiqueta)) {
             // set the owning side to null (unless already changed)
-            if ($etiqueta->getIdVideo() === $this) {
-                $etiqueta->setIdVideo(null);
+            if ($etiqueta->getVideo() === $this) {
+                $etiqueta->setVideo(null);
             }
         }
 
@@ -148,22 +154,22 @@ class Video
         return $this->visualizaciones;
     }
 
-    public function addVisualizacione(Visualizacion $visualizacione): static
+    public function addVisualizaciones(Visualizacion $visualizaciones): static
     {
-        if (!$this->visualizaciones->contains($visualizacione)) {
-            $this->visualizaciones->add($visualizacione);
-            $visualizacione->setIdVideo($this);
+        if (!$this->visualizaciones->contains($visualizaciones)) {
+            $this->visualizaciones->add($visualizaciones);
+            $visualizaciones->setVideo($this);
         }
 
         return $this;
     }
 
-    public function removeVisualizacione(Visualizacion $visualizacione): static
+    public function removeVisualizaciones(Visualizacion $visualizaciones): static
     {
-        if ($this->visualizaciones->removeElement($visualizacione)) {
+        if ($this->visualizaciones->removeElement($visualizaciones)) {
             // set the owning side to null (unless already changed)
-            if ($visualizacione->getIdVideo() === $this) {
-                $visualizacione->setIdVideo(null);
+            if ($visualizaciones->getVideo() === $this) {
+                $visualizaciones->setVideo(null);
             }
         }
 
@@ -182,7 +188,7 @@ class Video
     {
         if (!$this->meGustas->contains($meGusta)) {
             $this->meGustas->add($meGusta);
-            $meGusta->setIdVideo($this);
+            $meGusta->setVideo($this);
         }
 
         return $this;
@@ -192,8 +198,8 @@ class Video
     {
         if ($this->meGustas->removeElement($meGusta)) {
             // set the owning side to null (unless already changed)
-            if ($meGusta->getIdVideo() === $this) {
-                $meGusta->setIdVideo(null);
+            if ($meGusta->getVideo() === $this) {
+                $meGusta->setVideo(null);
             }
         }
 
@@ -212,7 +218,7 @@ class Video
     {
         if (!$this->noMeGustas->contains($noMeGusta)) {
             $this->noMeGustas->add($noMeGusta);
-            $noMeGusta->setIdVideo($this);
+            $noMeGusta->setVideo($this);
         }
 
         return $this;
@@ -222,8 +228,8 @@ class Video
     {
         if ($this->noMeGustas->removeElement($noMeGusta)) {
             // set the owning side to null (unless already changed)
-            if ($noMeGusta->getIdVideo() === $this) {
-                $noMeGusta->setIdVideo(null);
+            if ($noMeGusta->getVideo() === $this) {
+                $noMeGusta->setVideo(null);
             }
         }
 

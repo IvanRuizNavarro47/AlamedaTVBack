@@ -39,7 +39,7 @@ class TipoNotificacion
     {
         if (!$this->notificaciones->contains($notificacion)) {
             $this->notificaciones->add($notificacion);
-            $notificacion->setIdTipo($this);
+            $notificacion->setTipo($this);
         }
 
         return $this;
@@ -49,8 +49,8 @@ class TipoNotificacion
     {
         if ($this->notificaciones->removeElement($notificacion)) {
             // set the owning side to null (unless already changed)
-            if ($notificacion->getIdTipo() === $this) {
-                $notificacion->setIdTipo(null);
+            if ($notificacion->getTipo() === $this) {
+                $notificacion->setTipo(null);
             }
         }
 

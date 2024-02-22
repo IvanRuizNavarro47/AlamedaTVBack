@@ -31,7 +31,7 @@ class VideoController extends AbstractController
                 'url',
                 'fechaPublicacion',
                 'descripcion',
-                'idCanal' => [
+                'canal' => [
                     'id',
                     'urlImagen',
                     'usuario' => [
@@ -82,7 +82,7 @@ class VideoController extends AbstractController
         $video->setDescripcion($data['descripcion']);
         $video->setUrl($data['url']);
         $video->setFechaPublicacion(new \DateTime());
-        $video->setIdCanal($canal); // Supongamos que tienes una relación entre Video y Usuario
+        $video->setCanal($canal); // Supongamos que tienes una relación entre Video y Usuario
 
         $this->entityManager->persist($video);
         $this->entityManager->flush();
@@ -97,8 +97,8 @@ class VideoController extends AbstractController
             }
 
             $etiquetaVideo = new EtiquetaVideo();
-            $etiquetaVideo->setIdVideo($video);
-            $etiquetaVideo->setIdEtiqueta($etiqueta);
+            $etiquetaVideo->setVideo($video);
+            $etiquetaVideo->setEtiqueta($etiqueta);
 
             // Guardar la relación en la base de datos
             $this->entityManager->persist($etiquetaVideo);
