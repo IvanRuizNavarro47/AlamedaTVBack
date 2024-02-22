@@ -89,7 +89,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setCanal(?Canal $canal): void
     {
-        $this->id_canal = $canal;
+        $this->canal = $canal;
     }
 
     public function __construct()

@@ -30,10 +30,10 @@ class Canal
     #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
+    #[ORM\OneToMany(mappedBy: 'canal', targetEntity: Video::class)]
     private Collection $videos;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Suscripcion::class)]
+    #[ORM\OneToMany(mappedBy: 'canal', targetEntity: Suscripcion::class)]
     private Collection $suscriptores;
 
     public function __construct()
