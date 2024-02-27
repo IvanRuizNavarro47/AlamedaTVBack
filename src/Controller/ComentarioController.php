@@ -12,30 +12,38 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
 use DateTime;
 
 #[Route('/api/comentario')]
 class ComentarioController extends AbstractController
 {
-    #[Route('', name: 'api_comentario_list', methods: ['GET'])]
-    public function list(ComentarioRepository $comentarioRepository, SerializerInterface $serializer): JsonResponse
-    {
-        // Obtén la lista de usuarios desde el repositorio
+    #[Route('', name: "api_comentario_list", methods: ["GET"])]
+    public function getComentario(ComentarioRepository $comentarioRepository, SerializerInterface $serializer)
+    {   try {
         $comentarios = $comentarioRepository->findAll();
 
-        // Serializa la lista de usuarios
-        $jsonContent = $serializer->serialize($comentarios, 'json', [
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
+
+        $jsonData = $serializer->serialize($comentarios, 'json', [
+            AbstractNormalizer::ATTRIBUTES => [
+                'id',
+                'contenido',
+                'fechaPublicacion',
+                'video' => [
+                    'id',
+                ],
+                'usuario' => [
+                    'id',
+                ],
+            ],
         ]);
-
-        // Devuelve la respuesta JSON
-        return new JsonResponse($jsonContent, 200, [], true);
+        return new JsonResponse($jsonData, 200, [], true);
+    } catch (\Exception $e) {
+        // Captura la excepción y devuelve un mensaje de error
+        return new JsonResponse(['error' => $e->getMessage()], 500);
     }
-
-
+    }
     #[Route('', name: 'api_comentarios_create', methods: ['POST'])]
     public function create(EntityManagerInterface $entityManager, Request $request,ComentarioRepository $comentarioRepository, VideoRepository $videoRepository, UsuarioRepository $usuarioRepository): JsonResponse
     {
