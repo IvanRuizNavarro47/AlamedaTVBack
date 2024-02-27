@@ -23,7 +23,7 @@ class TokenAcceso
 
     #[ORM\ManyToOne(inversedBy: 'tokenAccesos')]
     #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
-    private ?Usuario $id_usuario = null;
+    private ?Usuario $usuario = null;
 
     public function getId(): ?int
     {
@@ -60,14 +60,14 @@ class TokenAcceso
         return $this->fecha_expiracion?->format('d/m/Y');
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function getUsuario(): ?Usuario
     {
-        return $this->id_usuario;
+        return $this->usuario;
     }
 
-    public function setIdUsuario(?Usuario $id_usuario): static
+    public function setUsuario(?Usuario $usuario): static
     {
-        $this->id_usuario = $id_usuario;
+        $this->usuario = $usuario;
 
         return $this;
     }

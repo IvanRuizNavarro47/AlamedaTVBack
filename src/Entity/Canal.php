@@ -30,10 +30,10 @@ class Canal
     #[ORM\JoinColumn(name: "id_usuario", nullable: false)]
     private ?Usuario $usuario = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Video::class)]
+    #[ORM\OneToMany(mappedBy: 'canal', targetEntity: Video::class)]
     private Collection $videos;
 
-    #[ORM\OneToMany(mappedBy: 'id_canal', targetEntity: Suscripcion::class)]
+    #[ORM\OneToMany(mappedBy: 'canal', targetEntity: Suscripcion::class)]
     private Collection $suscriptores;
 
     public function __construct()
@@ -123,8 +123,8 @@ class Canal
     {
         if ($this->videos->removeElement($video)) {
             // set the owning side to null (unless already changed)
-            if ($video->getIdCanal() === $this) {
-                $video->setIdCanal(null);
+            if ($video->getCanal() === $this) {
+                $video->setCanal(null);
             }
         }
 

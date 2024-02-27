@@ -6,12 +6,14 @@ use App\Entity\Comentario;
 use App\Repository\ComentarioRepository;
 use App\Repository\UsuarioRepository;
 use App\Repository\VideoRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Serializer\SerializerInterface;
+use DateTime;
 
 #[Route('/api/comentario')]
 class ComentarioController extends AbstractController
@@ -32,31 +34,34 @@ class ComentarioController extends AbstractController
         // Devuelve la respuesta JSON
         return new JsonResponse($jsonContent, 200, [], true);
     }
+
+
     #[Route('', name: 'api_comentarios_create', methods: ['POST'])]
-    public function create(ComentarioRepository $entityManager, Request $request,ComentarioRepository $comentarioRepository, UsuarioRepository $usuarioRepository, VideoRepository $videoRepository): JsonResponse
+    public function create(EntityManagerInterface $entityManager, Request $request,ComentarioRepository $comentarioRepository, VideoRepository $videoRepository, UsuarioRepository $usuarioRepository): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
 
         $comentario = new Comentario();
         $comentario->setContenido($data['contenido']);
-        $comentario->setFechaPublicacion($data['fechaPublicacion']); //la fecha viene en formato 'd/m/Y'
+        $comentario->setFechaPublicacion($data['fecha_publicacion']);
 
-        //Establecemos un usuario o el usuario por defecto
-        if(isset($data['id_usuario'])){
-            $usuario = $usuarioRepository->find($data['id_usuario']);
-            $comentario->setUsuario($usuario);
-        }else{
-            $usuarioPorDefecto = $usuarioRepository->findAll();
-            $comentario->setUsuario($usuarioPorDefecto[2]);
-        }
 
-        //Establecemos un video o el video por defecto
+        //Establecemos un video por defecto
         if(isset($data['id_video'])){
             $video = $videoRepository->find($data['id_video']);
             $comentario->setVideo($video);
         }else{
             $videoPorDefecto = $videoRepository->findAll();
-            $comentario->setVideo($videoPorDefecto[14]);
+            $comentario->setVideo($videoPorDefecto[20]);
+        }
+
+        //Establecemos un usuario por defecto
+        if(isset($data['id_usuario'])){
+            $usuario = $videoRepository->find($data['id_usuario']);
+            $comentario->setUsuario($usuario);
+        }else{
+            $usuarioPorDefecto = $usuarioRepository->findAll();
+            $comentario->setUsuario($usuarioPorDefecto[0]);
         }
 
         $entityManager->persist($comentario);
@@ -64,7 +69,6 @@ class ComentarioController extends AbstractController
 
         return $this->json(['message' => 'comentario creado'], Response::HTTP_CREATED);
     }
-
 
 
 

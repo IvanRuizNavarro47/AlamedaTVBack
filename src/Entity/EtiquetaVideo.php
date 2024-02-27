@@ -16,37 +16,37 @@ class EtiquetaVideo
 
     #[ORM\ManyToOne(inversedBy: 'videos')]
     #[ORM\JoinColumn(nullable: false, name:"id_etiqueta")]
-    private ?Etiqueta $id_etiqueta = null;
+    private ?Etiqueta $etiqueta = null;
 
     #[ORM\ManyToOne(inversedBy: 'etiquetas')]
     #[ORM\JoinColumn(nullable: false, name:"id_video")]
-    private ?Video $id_video = null;
+    private ?Video $video = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdEtiqueta(): ?Etiqueta
+    public function getEtiqueta(): ?Etiqueta
     {
-        return $this->id_etiqueta;
+        return $this->etiqueta;
     }
 
-    public function setIdEtiqueta(?Etiqueta $id_etiqueta): static
+    public function setEtiqueta(?Etiqueta $etiqueta): static
     {
-        $this->id_etiqueta = $id_etiqueta;
+        $this->etiqueta = $etiqueta;
 
         return $this;
     }
 
-    public function getIdVideo(): ?Video
+    public function getVideo(): ?Video
     {
-        return $this->id_video;
+        return $this->video;
     }
 
-    public function setIdVideo(?Video $id_video): static
+    public function setVideo(?Video $video): static
     {
-        $this->id_video = $id_video;
+        $this->video = $video;
 
         return $this;
     }

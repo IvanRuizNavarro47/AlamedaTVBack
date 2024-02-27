@@ -17,11 +17,11 @@ class Mensaje
 
     #[ORM\ManyToOne(inversedBy: 'mensajesEnviados')]
     #[ORM\JoinColumn(name: "id_emisor", nullable: false)]
-    private ?Usuario $id_emisor = null;
+    private ?Usuario $emisor = null;
 
     #[ORM\ManyToOne(inversedBy: 'mensajesRecibidos')]
     #[ORM\JoinColumn(name: "id_receptor", nullable: false)]
-    private ?Usuario $id_receptor = null;
+    private ?Usuario $receptor = null;
 
     #[ORM\Column(length: 500)]
     private ?string $mensaje = null;
@@ -34,26 +34,26 @@ class Mensaje
         return $this->id;
     }
 
-    public function getIdEmisor(): ?Usuario
+    public function getEmisor(): ?Usuario
     {
-        return $this->id_emisor;
+        return $this->emisor;
     }
 
-    public function setIdEmisor(?Usuario $id_emisor): static
+    public function setEmisor(?Usuario $emisor): static
     {
-        $this->id_emisor = $id_emisor;
+        $this->emisor = $emisor;
 
         return $this;
     }
 
-    public function getIdReceptor(): ?Usuario
+    public function getReceptor(): ?Usuario
     {
-        return $this->id_receptor;
+        return $this->receptor;
     }
 
-    public function setIdReceptor(?Usuario $id_receptor): static
+    public function setReceptor(?Usuario $receptor): static
     {
-        $this->id_receptor = $id_receptor;
+        $this->receptor = $receptor;
 
         return $this;
     }

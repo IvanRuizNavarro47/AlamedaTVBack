@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use phpDocumentor\Reflection\Types\Boolean;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use JMS\Serializer\Annotation as JMS;
@@ -46,32 +47,56 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     private ?string $email = null;
 
-    #[ORM\OneToMany(mappedBy: 'id_emisor', targetEntity: Mensaje::class)]
+    #[ORM\Column(name: "cuenta_verificada")]
+    private ?bool $cuenta_verificada = null;
+
+    #[ORM\OneToOne(mappedBy: 'usuario', cascade: ['persist', 'remove'])]
+    private ?Canal $canal = null;
+
+    #[ORM\OneToMany(mappedBy: 'usuario', targetEntity: Comentario::class)]
+    private Collection $comentarios;
+
+    #[ORM\OneToMany(mappedBy: 'usuario', targetEntity: Notificacion::class)]
+    private Collection $notificaciones;
+
+    #[ORM\OneToMany(mappedBy: 'suscriptor', targetEntity: Suscripcion::class)]
+    private Collection $suscripciones;
+
+    #[ORM\OneToMany(mappedBy: 'emisor', targetEntity: Mensaje::class)]
     private Collection $mensajesEnviados;
 
-    #[ORM\OneToMany(mappedBy: 'id_receptor', targetEntity: Mensaje::class)]
+    #[ORM\OneToMany(mappedBy: 'receptor', targetEntity: Mensaje::class)]
     private Collection $mensajesRecibidos;
 
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: Visualizacion::class)]
+    #[ORM\OneToMany(mappedBy: 'usuario', targetEntity: Visualizacion::class)]
     private Collection $videosVistos;
 
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: TokenAcceso::class)]
+    #[ORM\OneToMany(mappedBy: 'usuario', targetEntity: TokenAcceso::class)]
     private Collection $tokenAccesos;
 
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: MeGusta::class)]
+    #[ORM\OneToMany(mappedBy: 'usuario', targetEntity: MeGusta::class)]
     private Collection $meGustas;
 
-    #[ORM\OneToMany(mappedBy: 'id_usuario', targetEntity: NoMeGusta::class)]
+    #[ORM\OneToMany(mappedBy: 'usuario', targetEntity: NoMeGusta::class)]
     private Collection $noMeGustas;
 
     private $resetToken;
 
+    public function getCanal(): ?Canal
+    {
+        return $this->canal;
+    }
+
+    public function setCanal(?Canal $canal): void
+    {
+        $this->canal = $canal;
+    }
 
     public function __construct()
     {
         $this->comentarios = new ArrayCollection();
         $this->notificaciones = new ArrayCollection();
-        $this->subscripciones = new ArrayCollection();
+        $this->suscripciones = new ArrayCollection();
         $this->mensajesEnviados = new ArrayCollection();
         $this->mensajesRecibidos = new ArrayCollection();
         $this->videosVistos = new ArrayCollection();
@@ -83,6 +108,18 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getVerificado(): ?bool
+    {
+        return $this->cuenta_verificada;
+    }
+
+    public function setVerificado(bool $cuenta_verificada): static
+    {
+        $this->cuenta_verificada = $cuenta_verificada;
+
+        return $this;
     }
 
     public function getUsername(): ?string
@@ -177,25 +214,6 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-
-
-
-
-    /**
-     * @return Collection<int, Comentario>
-     */
-
-
-    /**
-     * @return Collection<int, Notificacion>
-     */
-
-
-    /**
-     * @return Collection<int, Suscripcion>
-     */
-
-
     /**
      * @return Collection<int, Mensaje>
      */
@@ -208,7 +226,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->mensajesEnviados->contains($mensajesEnviado)) {
             $this->mensajesEnviados->add($mensajesEnviado);
-            $mensajesEnviado->setIdEmisor($this);
+            $mensajesEnviado->setEmisor($this);
         }
 
         return $this;
@@ -218,8 +236,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->mensajesEnviados->removeElement($mensajesEnviado)) {
             // set the owning side to null (unless already changed)
-            if ($mensajesEnviado->getIdEmisor() === $this) {
-                $mensajesEnviado->setIdEmisor(null);
+            if ($mensajesEnviado->getEmisor() === $this) {
+                $mensajesEnviado->setEmisor(null);
             }
         }
 
@@ -238,7 +256,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->mensajesRecibidos->contains($mensajesRecibido)) {
             $this->mensajesRecibidos->add($mensajesRecibido);
-            $mensajesRecibido->setIdReceptor($this);
+            $mensajesRecibido->setReceptor($this);
         }
 
         return $this;
@@ -248,8 +266,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->mensajesRecibidos->removeElement($mensajesRecibido)) {
             // set the owning side to null (unless already changed)
-            if ($mensajesRecibido->getIdReceptor() === $this) {
-                $mensajesRecibido->setIdReceptor(null);
+            if ($mensajesRecibido->getReceptor() === $this) {
+                $mensajesRecibido->setReceptor(null);
             }
         }
 
@@ -298,7 +316,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->tokenAccesos->contains($tokenAcceso)) {
             $this->tokenAccesos->add($tokenAcceso);
-            $tokenAcceso->setIdUsuario($this);
+            $tokenAcceso->setUsuario($this);
         }
 
         return $this;
@@ -308,8 +326,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->tokenAccesos->removeElement($tokenAcceso)) {
             // set the owning side to null (unless already changed)
-            if ($tokenAcceso->getIdUsuario() === $this) {
-                $tokenAcceso->setIdUsuario(null);
+            if ($tokenAcceso->getUsuario() === $this) {
+                $tokenAcceso->setUsuario(null);
             }
         }
 
@@ -328,7 +346,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->meGustas->contains($meGusta)) {
             $this->meGustas->add($meGusta);
-            $meGusta->setIdUsuario($this);
+            $meGusta->setUsuario($this);
         }
 
         return $this;
@@ -338,8 +356,8 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->meGustas->removeElement($meGusta)) {
             // set the owning side to null (unless already changed)
-            if ($meGusta->getIdUsuario() === $this) {
-                $meGusta->setIdUsuario(null);
+            if ($meGusta->getUsuario() === $this) {
+                $meGusta->setUsuario(null);
             }
         }
 
@@ -359,7 +377,6 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $roles;
     }
-
 
     public function eraseCredentials()
     {

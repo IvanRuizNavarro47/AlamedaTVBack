@@ -32,14 +32,14 @@ class Notificacion
     #[ORM\JoinColumn(name: "id_tipo", nullable: false)]
     private ?TipoNotificacion $tipo = null;
 
-    public function getIdTipo(): ?TipoNotificacion
+    public function getTipo(): ?TipoNotificacion
     {
-        return $this->id_tipo;
+        return $this->tipo;
     }
 
-    public function setIdTipo(TipoNotificacion $id_tipo): static
+    public function setTipo(TipoNotificacion $tipo): static
     {
-        $this->id_tipo = $id_tipo;
+        $this->tipo = $tipo;
 
         return $this;
     }
@@ -91,14 +91,14 @@ class Notificacion
         return $this->fecha?->format('d/m/Y');
     }
 
-    public function getIdUsuario(): ?Usuario
+    public function getUsuario(): ?Usuario
     {
-        return $this->id_usuario;
+        return $this->usuario;
     }
 
-    public function setIdUsuario(?Usuario $id_usuario): static
+    public function setUsuario(?Usuario $usuario): static
     {
-        $this->id_usuario = $id_usuario;
+        $this->usuario = $usuario;
 
         return $this;
     }

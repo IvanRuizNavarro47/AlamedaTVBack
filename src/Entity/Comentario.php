@@ -2,7 +2,6 @@
 
 namespace App\Entity;
 
-
 use App\Repository\ComentarioRepository;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -35,10 +34,6 @@ class Comentario
     #[ORM\JoinColumn(nullable: false, name:"id_usuario")]
     private ?Usuario $usuario = null;
 
-//    public function __construct()
-//    {
-//        $this->respuestas = new ArrayCollection();
-//    }
 
     public function getId(): ?int
     {
@@ -57,9 +52,15 @@ class Comentario
         return $this;
     }
 
-    public function setFechaPublicacion(\DateTimeInterface $fecha_publicacion): static
+    public function setFechaPublicacion(string $fecha_publicacion): static
     {
-        $this->fecha_publicacion = $fecha_publicacion;
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_publicacion);
+
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_publicacion);
+        }
+
+        $this->fecha_publicacion = $dateTime;
 
         return $this;
     }
@@ -109,6 +110,16 @@ class Comentario
         $this->video = $video;
 
         return $this;
+    }
+
+    public function getUsuario(): ?Usuario
+    {
+        return $this->usuario;
+    }
+
+    public function setUsuario(?Usuario $usuario): void
+    {
+        $this->usuario = $usuario;
     }
 
 

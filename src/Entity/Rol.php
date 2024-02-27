@@ -20,15 +20,9 @@ class Rol
     private ?string $nombre = null;
 
 
-
-
-
     /**
      * @return Collection<int, Usuario>
      */
-
-
-
 
     public function getId(): ?int
     {
