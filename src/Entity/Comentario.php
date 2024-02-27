@@ -2,7 +2,6 @@
 
 namespace App\Entity;
 
-
 use App\Repository\ComentarioRepository;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -53,9 +52,15 @@ class Comentario
         return $this;
     }
 
-    public function setFechaPublicacion(\DateTimeInterface $fecha_publicacion): static
+    public function setFechaPublicacion(string $fecha_publicacion): static
     {
-        $this->fecha_publicacion = $fecha_publicacion;
+        $dateTime = \DateTime::createFromFormat('d/m/Y', $fecha_publicacion);
+
+        if ($dateTime === false) {
+            throw new \InvalidArgumentException('Fecha de creación no válida: ' . $fecha_publicacion);
+        }
+
+        $this->fecha_publicacion = $dateTime;
 
         return $this;
     }
